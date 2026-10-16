@@ -95,14 +95,36 @@ def linfit(x, y):
     return float(coef[0]), float(coef[1]), se
 
 
-# Ranges used in the straight-line fits. Coarse steps are left out because RK4
-# is not yet in its asymptotic regime there; the finest is left out because its
-# error is no longer small compared with the reference's. Precisions below 24
-# are left out because their horizons fall inside the slow start from rest (the
-# lowest stall altogether), and precisions above 80 because their horizons lie
-# beyond the 160 time units over which the perturbation growth was measured.
+# Ranges used in the straight-line fits. Coarse steps (k < 7) are left out
+# because RK4 is not yet in its asymptotic regime there (the error at fixed time
+# follows h**4 only from about k = 7 on); the finest, k = 17, is left out because
+# its error is no longer small compared with the reference's (k = 18). The
+# precision fits use every horizon in the time window T_WIN: before t = 30 the
+# perturbation hardly grows (the slow start from rest, where the lowest
+# precisions stall altogether), and after t = 160 the growth of the perturbation
+# was not measured.
 K_FIT = list(range(7, 17))
-P_FIT = [24, 28, 32, 36, 40, 48, 53, 64, 80]
+T_WIN = (30.0, 160.0)
+SLOW_START = T_WIN[0]
+
+
+def direct_rates(t, curves):
+    """Growth rate of the 2**-170 perturbation, as least-squares slopes of ln d
+    against t over several windows."""
+    out = {}
+    for which in (0, 3):
+        ln_d = curves[f"ly_c{which}"] * np.log(10.0)
+        for lo, hi in ((0, 160), (20, 160), (30, 160), (0, 80), (80, 160)):
+            m = (t >= lo) & (t <= hi) & np.isfinite(ln_d)
+            slope, _, se = linfit(t[m], ln_d[m])
+            out[f"c{which}_{lo}_{hi}"] = {"lambda": slope, "se": se}
+    return out
+
+
+def net_rate(t, ln_d, lo, hi):
+    """Net growth rate (ln d(hi) - ln d(lo)) / (hi - lo) on the saved grid."""
+    i, j = np.searchsorted(t, lo), np.searchsorted(t, hi)
+    return float((ln_d[j] - ln_d[i]) / (t[j] - t[i]))
 
 
 def fits(S):
@@ -126,7 +148,7 @@ def fits(S):
     for kfix, d in S["precision_sweep"].items():
         p = np.array(d["p"])
         Tp = np.array(d["horizon"][th])
-        mp = np.isin(p, P_FIT) & np.isfinite(Tp)
+        mp = np.isfinite(Tp) & (Tp > T_WIN[0]) & (Tp <= T_WIN[1])
         sl, ic, sep = linfit(p[mp], Tp[mp])
         F["precision_by_k"][kfix] = {"p_used": p[mp].tolist(), "slope": sl, "intercept": ic,
                                      "se": sep, "lambda": LN2 / sl, "lambda_se": LN2 / sl ** 2 * sep}
@@ -193,15 +215,9 @@ def main():
 
     # ---- (d) direct measurement of the growth of a perturbation -----------
     base = load("h", runs.P_REF, 14, runs.T_MAIN)
-    summary["direct"] = {}
     for which in (0, 3):
-        ld = log10_state_distance(load("ly", runs.P_REF, 14, runs.T_MAIN, which), base)
-        curves[f"ly_c{which}"] = ld
-        ln_d = ld * np.log(10.0)
-        for lo, hi in ((0, 160), (20, 160), (0, 80), (80, 160)):
-            m = (t_main >= lo) & (t_main <= hi) & np.isfinite(ln_d)
-            slope, _, se = linfit(t_main[m], ln_d[m])
-            summary["direct"][f"c{which}_{lo}_{hi}"] = {"lambda": slope, "se": se}
+        curves[f"ly_c{which}"] = log10_state_distance(load("ly", runs.P_REF, 14, runs.T_MAIN, which), base)
+    summary["direct"] = direct_rates(t_main, curves)
 
     # ---- how well the step-sweep curves collapse under h**-4 ----------------
     # Running maxima, as plotted, and steps fine enough for RK4 to be in its
@@ -298,12 +314,12 @@ def write_numbers(S):
         "gammaRound": f"{S['gamma']['median']:.1f}",
         "gammaLo": f"{S['gamma']['min']:.1f}",
         "gammaHi": f"{S['gamma']['max']:.1f}",
-        "lamDirWin": f"{S['direct']['c0_20_160']['lambda']:.2f}",
+        "lamDirWin": f"{S['direct']['c0_30_160']['lambda']:.2f}",
         "lamPrecCoarse": f"{F['precision_by_k']['8']['lambda']:.2f}",
         "lamPrecFine": f"{F['precision_by_k']['16']['lambda']:.2f}",
         "lamExcess": f"{100 * (F['step']['lambda'] / lam - 1):.0f}",
-        "lamExcessLo": f"{min(100 * (x / lam - 1) for x in (F['step']['lambda'], F['precision']['lambda'], S['direct']['c0_20_160']['lambda'])):.0f}",
-        "lamExcessHi": f"{max(100 * (x / lam - 1) for x in (F['step']['lambda'], F['precision']['lambda'], S['direct']['c0_20_160']['lambda'])):.0f}",
+        "lamExcessLo": f"{min(100 * (x / lam - 1) for x in (F['step']['lambda'], F['precision']['lambda'], S['direct']['c0_30_160']['lambda'])):.0f}",
+        "lamExcessHi": f"{max(100 * (x / lam - 1) for x in (F['step']['lambda'], F['precision']['lambda'], S['direct']['c0_30_160']['lambda'])):.0f}",
         "lamStepThrLo": f"{min(F['step_by_threshold'].values()):.2f}",
         "lamStepThrHi": f"{max(F['step_by_threshold'].values()):.2f}",
         "lamBenSE": f"{S['benettin_se']:.3f}",
@@ -337,12 +353,120 @@ def write_numbers(S):
         "decadeSI": f"{4 * np.log(10) / (lam / sec):.0f}",
         "bestRows": NL.join(rows),
     }
+    m.update(window_numbers(S))
     lines = ["% Generated by code/analysis.py from data/summary.json. Do not edit by hand."]
     for k, v in m.items():
         lines.append(BS + "newcommand{" + BS + k + "}{" + v + "}")
     (ROOT / "numbers.tex").write_text(NL.join(lines) + NL, encoding="utf-8")
 
 
+def window_numbers(S):
+    """Which interval each growth-rate estimate samples, the scatter of
+    finite-time rates, and the checks of the ceiling and of the midpoint rule.
+    Everything here is computed from stored data."""
+    F = S["fits"]
+    C = np.load(ROOT / "data" / "analysis.npz")
+    t = C["t_main"]
+    ln_d = C["ly_c0"] * np.log(10.0)
+    k = np.array(S["step_sweep"]["k"])
+    Tk = np.array(S["step_sweep"]["horizon"]["0.01"])
+    ks = np.isin(k, K_FIT)
+    d12 = S["precision_sweep"]["12"]
+    Tp = np.array(d12["horizon"]["0.01"], float)
+    pm = np.isfinite(Tp) & (Tp > T_WIN[0]) & (Tp <= T_WIN[1])
+    lo_s, hi_s = float(Tk[ks].min()), float(Tk[ks].max())
+    lo_p, hi_p = float(Tp[pm].min()), float(Tp[pm].max())
+
+    # finite-time rates of the long two-trajectory run over windows of fixed length
+    L = np.load(ROOT / "data" / "lyapunov.npz")
+    S_cum = L["running"][:, 0] * L["t"]
+    dtl = float(L["t"][1] - L["t"][0])
+    net0 = net_rate(t, ln_d, 0, 160)
+
+    def blocks(width):
+        w = int(round(width / dtl))
+        return (S_cum[w::w] - S_cum[:-w:w]) / width
+    b160, b120 = blocks(160), blocks(120)
+
+    # the same fits with each window ended where its own base orbit leaves the
+    # true one: the precision sweep at h = 2**-12 (base: the 237-bit run at that
+    # step) and the perturbed pair (base: the 237-bit run at h = 2**-14)
+    T12 = float(Tk[list(k).index(12)])
+    T14 = float(Tk[list(k).index(14)])
+    pr = np.isfinite(Tp) & (Tp > T_WIN[0]) & (Tp <= T12)
+    sl_r, _, se_r = linfit(np.array(d12["p"])[pr], Tp[pr])
+    mr = (t > SLOW_START) & (t <= T14)
+    dir_r, _, _ = linfit(t[mr], ln_d[mr])
+
+    # step windows: the range of lambda over neighbouring choices of K_FIT
+    lam_k = [F["step"]["lambda"]]
+    for lo_k, hi_k in ((6, 16), (8, 16), (7, 15), (7, 17), (8, 15), (5, 16)):
+        mm = (k >= lo_k) & (k <= hi_k)
+        sl, _, _ = linfit(k[mm], Tk[mm])
+        lam_k.append(4 * LN2 / sl)
+
+    # the ceiling of table 2: slopes of T_max and of the best k against p
+    ps = [24, 32, 40, 53, 64]
+    g = S["gamma"]["median"]
+    tm_sl, _, tm_se = linfit(ps, [F["best"][str(p)]["T"] for p in ps])
+    kb_sl, _, kb_se = linfit(ps, [F["best"][str(p)]["k"] for p in ps])
+
+    O = json.loads((ROOT / "data" / "orders.json").read_text())
+    mid = O["midpoint"]
+    sh = json.loads((ROOT / "data" / "shadow_check.json").read_text())
+
+    def block_se(r):
+        r = np.array(r)
+        tot = r * np.arange(1, len(r) + 1)
+        b = np.diff(np.concatenate([[0.0], tot]))
+        return float(b.std(ddof=1) / np.sqrt(len(b)))
+
+    return {
+        "netFull": f"{net0:.3f}",
+        "netSlow": f"{net_rate(t, ln_d, 0, SLOW_START):.2f}",
+        "netAfter": f"{net_rate(t, ln_d, SLOW_START, 160):.2f}",
+        "slowStart": f"{SLOW_START:.0f}",
+        "netStepWin": f"{net_rate(t, ln_d, lo_s, hi_s):.2f}",
+        "netPrecWin": f"{net_rate(t, ln_d, lo_p, hi_p):.2f}",
+        "TstepLo": f"{lo_s:.0f}", "TstepHi": f"{hi_s:.0f}",
+        "TprecLo": f"{lo_p:.0f}", "TprecHi": f"{hi_p:.0f}",
+        "fracTypical": f"{100 * np.mean(b160 >= net0):.0f}",
+        "nBlocks": f"{len(b160)}",
+        "sdOneTwenty": f"{b120.std(ddof=1):.2f}",
+        "fracAbove": f"{100 * np.mean(b120 > F['step']['lambda']):.0f}",
+        "lamPrecRestr": f"{LN2 / sl_r:.2f}", "lamPrecRestrSE": f"{LN2 / sl_r ** 2 * se_r:.2f}",
+        "lamDirRestr": f"{dir_r:.2f}",
+        "TbaseTwelve": f"{T12:.0f}", "TbaseFourteen": f"{T14:.0f}",
+        "lamStepWinLo": f"{min(lam_k):.2f}", "lamStepWinHi": f"{max(lam_k):.2f}",
+        "TmaxSlope": f"{tm_sl:.2f}", "TmaxSlopeSE": f"{tm_se:.2f}",
+        "TmaxSlopePred": f"{LN2 / F['precision']['lambda'] * 4 / (4 + g):.2f}",
+        "kBestSlope": f"{kb_sl:.2f}", "kBestSlopeSE": f"{kb_se:.2f}",
+        "kBestSlopePred": f"{1 / (4 + g):.2f}",
+        "kOptShift": f"{np.log2(4 / g) / (4 + g):.1f}",
+        "slopeMid": f"{mid['slope']:.1f}", "slopeMidSE": f"{mid['se']:.1f}",
+        "lamMid": f"{mid['lambda']:.2f}", "lamMidSE": f"{2 * LN2 / mid['slope'] ** 2 * mid['se']:.2f}",
+        "collapseTmax": f"{S['collapse']['t_max']:.0f}",
+        "keSingle": f"{sh['float32']['mean_KE']:.3f}", "keDouble": f"{sh['float64']['mean_KE']:.3f}",
+        "keSingleSE": f"{block_se(sh['float32']['running']):.3f}",
+        "keDoubleSE": f"{block_se(sh['float64']['running']):.3f}",
+    }
+
+
+def refit():
+    """Redo the fits and numbers.tex from data/summary.json and data/analysis.npz,
+    without the raw trajectories that main() reads."""
+    S = json.loads((ROOT / "data" / "summary.json").read_text())
+    C = np.load(ROOT / "data" / "analysis.npz")
+    S["direct"] = direct_rates(C["t_main"], C)
+    fits(S)
+    (ROOT / "data" / "summary.json").write_text(json.dumps(S, indent=1))
+    write_numbers(S)
+    print(json.dumps(S["fits"]["precision_by_k"], indent=1))
+
 
 if __name__ == "__main__":
-    main()
+    import sys
+    if "--refit" in sys.argv:
+        refit()
+    else:
+        main()

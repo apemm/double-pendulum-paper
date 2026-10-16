@@ -9,8 +9,8 @@ fall 2025.
 ## Manuscript
 
 Target: European Journal of Physics, Paper (Mechanics). The manuscript and cover letter are in
-ejp/, as TeX and PDF. The manuscript has six figures and two tables, and TeXcount gives 3603 words
-including headings and captions (3803 with math units), not counting references. Both authors have
+ejp/, as TeX and PDF. The manuscript has six figures and two tables, and TeXcount gives 4049 words
+including headings and captions (4290 with math units), not counting references. Both authors have
 approved submission, and it has not been uploaded yet. ejp/revision_notes.md lists the editorial
 changes and numerical checks.
 
@@ -23,11 +23,12 @@ Time is in units of sqrt(l/g), which is 0.319 s for rods 1 m long.
   perturbation of the initial condition, which we measured separately by perturbing the start
   by 2^-170.
 - Halving the step extends the accurate time by 4 ln2 / lambda, and each extra bit extends it by
-  ln2 / lambda. The slopes give lambda = 0.35 +/- 0.02 and 0.35 +/- 0.01. These equal the growth
-  rate measured directly over the same interval and are 18 percent above the long-time exponent
-  0.299 from the two-trajectory method, since the first 160 time units of this trajectory are more
-  unstable than average.
-- In double precision no step keeps the pendulum accurate past about 101 time units (32 s for 1 m
+  ln2 / lambda. The slopes give lambda = 0.35 +/- 0.02 and 0.35 +/- 0.01. They measure the growth
+  of a perturbation between the earliest and latest fitted horizons (0.33 and 0.37 there) and are
+  17 to 18 percent above the long-time exponent 0.299 from the two-trajectory method. The first 160
+  time units are typical (net rate 0.306); the growth is slow until t = 30 and faster after, and
+  rates over 120-unit stretches scatter by 0.05, so the excess is finite-time scatter.
+- In double precision no step keeps the pendulum accurate past about 100 time units (32 s for 1 m
   rods). The best step is 2^-11; 2^-17 costs 64 times as much and gives 98. In single precision the
   best is 53, at 2^-7, and it falls to 30 by 2^-17.
 - With 11-bit arithmetic and h = 2^-12 the pendulum never moves. The velocity falls by exactly h per

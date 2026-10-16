@@ -100,7 +100,7 @@ def main():
     b.set_ylim(-3, 24)
     b.set_xlim(0, 160)
     b.set_ylabel(r"$\log_{10}\,(d/l\,h^{4})$")
-    b.set_xlabel(r"time $t\,\sqrt{g/l}$")
+    b.set_xlabel(r"time $t$")
     b.legend(frameon=False, loc="lower right")
     a.text(0.04, 0.86, "(a)", transform=a.transAxes)
     b.text(0.04, 0.86, "(b)", transform=b.transAxes)
@@ -118,7 +118,7 @@ def main():
     ax.axhline(np.log10(4.0), color="0.5", lw=0.6, ls=":")
     ax.set_xlim(0, 240)
     ax.set_ylim(-32, 1.5)
-    ax.set_xlabel(r"time $t\,\sqrt{g/l}$")
+    ax.set_xlabel(r"time $t$")
     ax.set_ylabel(r"$\log_{10}\,(d/l)$")
     ax.legend(title="significand bits $p$", ncol=4, frameon=False, loc="lower right",
               columnspacing=0.9, handlelength=1.6)
@@ -144,7 +144,7 @@ def main():
     a.plot(kk, F["step"]["slope"] * kk + F["step"]["intercept"], "-", color="#d95f02")
     a.set_xlabel(r"$k=\log_2(1/h)$")
     a.set_xticks(range(4, 19, 2))
-    a.set_ylabel(r"horizon $T\,\sqrt{g/l}$")
+    a.set_ylabel(r"horizon $T$")
     a.text(0.05, 0.88, "(a) 237-bit arithmetic", transform=a.transAxes)
     for kfix, mk, c in ((8, "s", "#7570b3"), (12, "o", "k"), (16, "^", "#1b9e77")):
         d = S["precision_sweep"][str(kfix)]
@@ -161,7 +161,7 @@ def main():
     pp = np.array(F["precision"]["p_used"])
     b.plot(pp, F["precision"]["slope"] * pp + F["precision"]["intercept"], "-", color="#d95f02")
     b.set_xlabel(r"significand bits $p$")
-    b.set_ylabel(r"horizon $T\,\sqrt{g/l}$")
+    b.set_ylabel(r"horizon $T$")
     b.legend(frameon=False, loc="lower right")
     b.text(0.05, 0.88, "(b) fixed step", transform=b.transAxes)
     fig.subplots_adjust(wspace=0.28)
@@ -179,7 +179,7 @@ def main():
                 label=str(p))
     ax.set_xlabel(r"$k=\log_2(1/h)$")
     ax.set_xticks(range(4, 19, 2))
-    ax.set_ylabel(r"horizon $T\,\sqrt{g/l}$")
+    ax.set_ylabel(r"horizon $T$")
     ax.legend(title="bits $p$", frameon=False, loc="upper left", ncol=2,
               columnspacing=1.0, handlelength=1.8)
     save(fig, "fig5_turnover")
@@ -194,7 +194,7 @@ def main():
             label=r"energy error $|\Delta E|/mgl$")
     ax.set_xlim(0, 160)
     ax.set_ylim(-17, 1.5)
-    ax.set_xlabel(r"time $t\,\sqrt{g/l}$")
+    ax.set_xlabel(r"time $t$")
     ax.set_ylabel(r"$\log_{10}$ error")
     ax.legend(frameon=False, loc="center right")
     save(fig, "fig6_energy")
@@ -208,8 +208,8 @@ def main():
     ax.set_xscale("log")
     ax.set_xlim(10, L["t"][-1])
     ax.set_ylim(0.1, 0.6)
-    ax.set_xlabel(r"averaging time $t\,\sqrt{g/l}$")
-    ax.set_ylabel(r"$\lambda\,\sqrt{l/g}$")
+    ax.set_xlabel(r"averaging time $t$")
+    ax.set_ylabel(r"$\lambda$")
     save(fig, "fig7_benettin")
 
 

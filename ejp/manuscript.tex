@@ -35,23 +35,25 @@ accuracy horizon by only $\ln r/\lambda$. A smaller step or wider floating-point
 format therefore buys a fixed number of Lyapunov times rather than a
 proportional increase in accurate simulation time. We study this general
 limitation through the double pendulum, which students already simulate.
-We integrate the double pendulum with a fixed-step fourth-order Runge
---Kutta method in arbitrary-precision arithmetic, so we can vary the step $h$
-and the number of significand bits $p$ independently and measure the effects of
-truncation and of roundoff separately. The time $T$ for which a run agrees with
-a far more accurate reference obeys a single law governed by the largest
-Lyapunov exponent $\lambda$. Halving $h$ extends $T$ by $4\ln2/\lambda$ when truncation dominates,
-and each extra bit adds $\ln2/\lambda$ when roundoff dominates. For any given
-precision, there is a best step beyond which refinement shortens $T$. The slopes
-yield $\lambda=\lamStep\pm\lamStepSE$ and $\lamPrec\pm\lamPrecSE$, which are
-equal to the growth rate of a perturbed trajectory over the same interval and
-within 20\% of the long-time exponent \lamBen\ from the standard two-trajectory
-method. In double precision, the pendulum cannot be followed for more than about
-\TBestDouble\ natural time units with this method, but its energy stays constant
-to $10^{-\dEexp}$ in units of $mgl$ throughout. The project is suitable for
+We integrate the double pendulum with a fixed-step fourth-order
+Runge--Kutta method in arbitrary-precision arithmetic, so we can vary the step
+$h$ and the number of significand bits $p$ independently and measure the effects
+of truncation and of roundoff separately. The time $T$ for which a run agrees
+with a far more accurate reference grows logarithmically, as a simple error
+model predicts. Halving $h$ extends $T$ by $4\ln2/\lambda$ when truncation
+dominates, and each extra bit adds $\ln2/\lambda$ when roundoff dominates, where
+$\lambda$ is the growth rate of a perturbation over the interval that the
+horizons span. For any given precision, there is a best step beyond which
+refinement shortens $T$. The slopes yield $\lambda=\lamStep\pm\lamStepSE$ and
+$\lamPrec\pm\lamPrecSE$, close to the growth rate of a perturbed trajectory over
+that interval and \lamExcessLo\ to \lamExcessHi\% above the long-time Lyapunov
+exponent \lamBen\ from the standard two-trajectory method, a difference within
+the ordinary scatter of finite-time rates. In double precision, the pendulum
+cannot be followed for more than about 100 natural time units with this method,
+but its energy stays constant to $10^{-\dEexp}$ in units of $mgl$ throughout. The project is suitable for
 advanced undergraduates in physics or applied mathematics and requires only a
 short program. It shows that numerical error is a small perturbation, so its
-growth measures the Lyapunov exponent.
+growth measures the finite-time Lyapunov exponent of the trajectory.
 \end{abstract}
 
 \noindent\textbf{Keywords:} double pendulum, chaos, Lyapunov exponent, numerical
@@ -189,7 +191,9 @@ below truncation, so we vary $k$ from 4 to 17 and compare with $k=18$.
 \item[Roundoff only.] With $h$ fixed, we vary $p$ from 11 to 128 and compare
 with the run at $p=237$ and the \emph{same} $h$. The two runs iterate the same
 discrete map, so their truncation errors are identical and cancel, which leaves
-only rounding. Ordinary hardware arithmetic cannot make this separation.
+only rounding. With hardware arithmetic the same separation is possible
+only between its formats, for example single against double precision at the
+same step.
 \item[Both.] With $p=24$, 32, 40, 53, and 64, we vary $k$ and compare with the
 reference of the first experiment. This is the situation of a student using
 single or double precision.
@@ -215,7 +219,8 @@ The first term comes from $1/h$ truncation errors of size $h^5$ per unit time. T
 second comes from $1/h$ rounding errors of size $2^{-p}$ per unit time, where
 $\gamma=\tfrac12$ if they accumulate as a random walk and $\gamma=1$ if they
 accumulate systematically~\cite{hairer2008}. Kehlet and
-Logg~\cite{kehlet2017} derive $\gamma=\tfrac12$. Setting $e(T)=\epsilon$ yields
+Logg~\cite{kehlet2017} find that accumulated roundoff scales as $h^{-1/2}$, that
+is $\gamma=\tfrac12$. Setting $e(T)=\epsilon$ yields
 \begin{equation}
 T=\frac1\lambda\ln\frac{\epsilon}{A\,h^{4}+B\,2^{-p}h^{-\gamma}} .
 \label{eq:horizon}
@@ -227,9 +232,12 @@ T&=T_B+\frac{\ln2}{\lambda}\,(p-\gamma k) &&\text{(roundoff dominant)}.\label{eq
 \end{align}
 Halving the step extends the horizon by a fixed amount when truncation dominates
 and shortens it when roundoff dominates. Meanwhile, each extra bit extends the
-horizon by a fixed amount. The regimes meet at
-$k^\ast=[p+\log_2(A/B)]/(4+\gamma)$, where the horizon takes its greatest value
-for that precision,
+horizon by a fixed amount. The two terms are equal at
+$k^\ast=[p+\log_2(A/B)]/(4+\gamma)$. The horizon is greatest a little beyond this
+crossover, where the truncation term is $\gamma/4$ of the roundoff term, which
+is $\log_2(4/\gamma)/(4+\gamma)\approx\kOptShift$ of a halving finer. So the best
+step falls by $1/(4+\gamma)$ halvings per extra bit, and the greatest horizon for
+that precision is
 $T_{\max}\approx\mathrm{const}+(\ln2/\lambda)\,4p/(4+\gamma)$. Note that these
 slopes depend on the pendulum only through $\lambda$.
 
@@ -243,8 +251,8 @@ step first. Figure~\ref{fig:step}(a) shows the corresponding errors, which rise
 at a common average rate over many orders of magnitude. They are evenly spaced
 because they are the same curve scaled by $h^4$, as figure~\ref{fig:step}(b)
 shows. Multiplied by $h^{-4}$, they coincide to within \collapse\ decades for
-every $h\le2^{-8}$ wherever none has saturated, and the error at $t=10$ scales
-as $h^{\rkOrder}$.
+every $h\le2^{-8}$ while all of them are below $10^{-3}$ (until
+$t\approx\collapseTmax$), and the error at $t=10$ scales as $h^{\rkOrder}$.
 
 \begin{figure}[t]
 \centering
@@ -279,7 +287,11 @@ visits more and less unstable configurations.
 
 Figure~\ref{fig:hor}(a) shows the horizon against $k$. A line fitted over
 $7\le k\le16$ has slope $\slopeStep\pm\slopeStepSE$ time units per halving, so
-equation~(\ref{eq:Tk}) gives $\lambda=\lamStep\pm\lamStepSE$. The scatter about
+equation~(\ref{eq:Tk}) gives $\lambda=\lamStep\pm\lamStepSE$. The long-time
+exponent \lamBen\ would give \slopeStepPred. Below $k=7$ the error of RK4 does
+not yet scale as $h^4$, and at $k=17$ it is not small compared with that of the
+reference. Neighbouring windows give $\lambda$ from \lamStepWinLo\ to
+\lamStepWinHi. The scatter about
 the line is real, since a horizon that falls just before a burst of growth gains
 little from the next halving and a horizon that falls just after gains a great
 deal. The grey staircase in figure~\ref{fig:hor}(a) is the horizon predicted for
@@ -305,12 +317,14 @@ growth of a perturbation of the initial condition.}
 Figure~\ref{fig:prec} shows the second experiment at $h=2^{-12}$, where the
 pattern is that of figure~\ref{fig:step} with $2^{-p}$ in place of $h^4$. The
 horizons in figure~\ref{fig:hor}(b) have slope $\slopePrec\pm\slopePrecSE$ time
-units per bit, so equation~(\ref{eq:Tp}) gives $\lambda=\lamPrec\pm\lamPrecSE$.
-The fit uses $24\le p\le80$, since below 24 the horizons fall inside the slow
-start from rest and above 80 they lie beyond the 160 time units over which the
-growth of the perturbation was measured. Comparing errors at fixed early
-times for $h=2^{-8}$ and $2^{-16}$ gives $\gamma\approx\gammaRound$, close to
-the random-walk value of $\tfrac12$. By equation~(\ref{eq:Tp}), reducing the
+units per bit, so equation~(\ref{eq:Tp}) gives $\lambda=\lamPrec\pm\lamPrecSE$,
+against \slopePrecPred\ time units per bit from the long-time exponent. The fit
+uses every horizon between $t=\slowStart$ and $t=160$, which here means
+$24\le p\le80$. Before $t=\slowStart$ the perturbation hardly grows (the slow
+start from rest), and beyond $t=160$ its growth was not measured. Comparing
+errors at fixed early times for $h=2^{-8}$ and $2^{-16}$ gives
+$\gamma\approx\gammaRound$ (from \gammaLo\ to \gammaHi\ over ten precisions),
+close to the random-walk value of $\tfrac12$. By equation~(\ref{eq:Tp}), reducing the
 step by this factor of 256 decreases the horizon by $\gamma\,8\ln2/\lambda$.
 Substituting $\gamma=\gammaRound$ and $\lambda=\lamPrec$ gives about 9.5 time
 units. In figure~\ref{fig:hor}(b), the decrease at the nine shared precisions
@@ -349,24 +363,40 @@ outcome depends on the last bit of $\pi/2$.
 
 Table~\ref{tab:lambda} compares the estimates. The conventional value is from
 the two-trajectory method of Benettin
-\textit{et al}~\cite{benettin1976,wolf1985}. We advance a shadow orbit at
-distance $10^{-8}$ with the fiducial orbit, and once per time unit we
-accumulate the logarithm of the growth of their separation and return the
-shadow to its original distance. Over $2\times10^4$ time units this gives
-$\lambda=\lamBen$. Of \nEns\ other states at rest with the same energy,
+\textit{et al}~\cite{benettin1976,wolf1985}. In double precision and with RK4
+at $h=2^{-7}$, we advance a shadow orbit at distance $10^{-8}$ with the fiducial
+orbit, and once per time unit we accumulate the logarithm of the growth of their
+separation and return the shadow to its original distance. Over $2\times10^4$
+time units this gives $\lambda=\lamBen$, and the running estimate stays within
+0.01 of this value after about 5000 time units. The computed fiducial orbit
+leaves the true one after about 70 time units, so this is the exponent of a
+computed orbit, which shadowing~\cite{hammel1987,sauer1997} suggests is close to
+that of a true orbit on the same energy surface. Of \nEns\ other states at rest with the same energy,
 \nChaotic\ are chaotic with median \lamBenEns, and \nReg\ lie on regular orbits.
-The least-squares slope of $\ln d$ against $t$ for the $2^{-170}$ perturbation
-is \lamDir\ over the whole run and \lamDirWin\ for $t>20$, after the slow start
-from rest, which is the interval in which every horizon falls.
+For the direct rate we integrate the $2^{-170}$ perturbation and its base run
+at 237 bits with $h=2^{-14}$ and measure their separation as the Euclidean
+distance between the states $(\theta_1,\theta_2,\omega_1,\omega_2)$. The
+least-squares slope of $\ln d$ against $t$ is \lamDir\ over the whole run and
+\lamDirWin\ for $t>\slowStart$, after the slow start from rest.
 
-The two values from numerical error agree with each other and with the direct
-growth rate over the same interval. All three exceed the long-time value, by
-\lamExcessLo\ to \lamExcessHi\%. This is a finite-time effect rather than a
-failure of the method, since a horizon samples the growth rate only up to the
-horizon, and over its first 160 time units this trajectory is more unstable
-than on average. The exponent proper is a long-time limit, and finite-time
-values scatter about this limit. The standard errors quoted do not include this
-scatter. The value from precision varies from \lamPrecCoarse\ to \lamPrec\ with
+The two values from numerical error agree with each other and with this direct
+rate, and all three exceed the long-time value by \lamExcessLo\ to
+\lamExcessHi\%. The first 160 time units are typical, with net growth rate
+\netFull, which \fracTypical\% of the \nBlocks\ consecutive 160-unit stretches
+of the long run match or exceed. Instead the growth is slow before
+$t=\slowStart$ (net rate \netSlow) and faster after it (\netAfter). Growth before
+the earliest fitted horizon changes only the intercept of a horizon fit, so the
+slope measures the growth between the earliest and the latest fitted horizons,
+which is \netStepWin\ ($t=\TstepLo$ to \TstepHi) for the step fit and
+\netPrecWin\ ($t=\TprecLo$ to \TprecHi) for the precision fit. Over 120-unit
+stretches of the long run the rate has standard deviation \sdOneTwenty, and
+\fracAbove\% of them exceed \lamStep, so the excess is ordinary finite-time
+scatter, which the quoted standard errors do not include. Each comparison also
+follows its own computed orbit, but ending each fit where its base orbit leaves
+the reference ($t\approx\TbaseFourteen$ for the perturbed pair and
+$t\approx\TbaseTwelve$ for the precision sweep) gives
+$\lamPrecRestr\pm\lamPrecRestrSE$ from precision and \lamDirRestr\ from the
+perturbation. The value from precision varies from \lamPrecCoarse\ to \lamPrec\ with
 the step, and the value from the step varies from \lamStepThrLo\ to
 \lamStepThrHi\ with the threshold that defines the horizon. This distinction
 matters for students, who otherwise picture exponential divergence as uniform.
@@ -375,8 +405,8 @@ matters for students, who otherwise picture exponential divergence as uniform.
 \centering
 \caption{Largest Lyapunov exponent for release from rest with both rods
 horizontal, in units of $\sqrt{g/l}$. The last three rows sample only the first
-160 time units, over which the least-squares slope of $\ln d$ against $t$ is
-\lamDirEarly\ over the first half and \lamDirLate\ over the second.
+160 time units after the slow start, where the perturbation grows at the net
+rate \netAfter\ (against \netFull\ over the whole of the first 160 time units).
 Uncertainties are standard errors of the fitted slopes, and the long-time value
 is uncertain by about \lamBenSE.}
 \label{tab:lambda}
@@ -385,7 +415,7 @@ is uncertain by about \lamBenSE.}
 Method & $\lambda$\\
 \midrule
 Two-trajectory method, $2\times10^4$ time units & \lamBen\\
-Growth of a $2^{-170}$ perturbation, $t>20$ & \lamDirWin\\
+Growth of a $2^{-170}$ perturbation, $t>\slowStart$ & \lamDirWin\\
 Horizon against step, equation (\ref{eq:Tk}) & $\lamStep\pm\lamStepSE$\\
 Horizon against precision, equation (\ref{eq:Tp}) & $\lamPrec\pm\lamPrecSE$\\
 \bottomrule
@@ -400,11 +430,17 @@ leaves the 237-bit line in turn and flattens, and at the lower precisions it
 then falls, as equation~(\ref{eq:horizon}) predicts. Table~\ref{tab:best} lists
 the best step and longest horizon for each precision. In double precision the
 longest horizon is \TBestDouble\ time units (\TBestDoubleSec~s for one-metre
-rods), reached at $h=2^{-\kBestDouble}$. Reducing the step further to $2^{-17}$
+rods), reached at $h=2^{-\kBestDouble}$. This single first-crossing time is
+noisy, since it exceeds the 97 of exact arithmetic at the same step, and for
+$12\le k\le17$ the double-precision horizons lie between 93 and 98. Reducing the step further to $2^{-17}$
 costs \kRatio\ times as much and gives \TdoubleFine. In single precision the best
 horizon is \TBestSingle, at $h=2^{-\kBestSingle}$, and by $h=2^{-17}$ it has
 fallen to \TsingleFine. These measurements show the turnover in trajectory
-accuracy as the step is reduced at fixed precision.
+accuracy as the step is reduced at fixed precision. Table~\ref{tab:best} also
+tests the ceiling of section~\ref{sec:model}. From $p=24$ to 64 the longest
+horizon rises by $\TmaxSlope\pm\TmaxSlopeSE$ time units per bit, against
+$(\ln2/\lambda)\,4/(4+\gamma)=\TmaxSlopePred$, and the best $k$ rises by
+$\kBestSlope\pm\kBestSlopeSE$ per bit, against $1/(4+\gamma)=\kBestSlopePred$.
 
 \begin{figure}[t]
 \centering
@@ -424,7 +460,7 @@ within a halving or two.}
 \label{tab:best}
 \begin{tabular}{lccc}
 \toprule
-Significand bits $p$ & Best step & $T_{\max}\sqrt{g/l}$ & $T_{\max}$ (s)\\
+Significand bits $p$ & Best step & $T_{\max}$ & $T_{\max}$ (s)\\
 \midrule
 \bestRows
 \bottomrule
@@ -439,8 +475,8 @@ non-symplectic method, and never exceeds $10^{-\dEexp}$ in units of $mgl$, but
 the position error passes $10^{-2}l$ at $t\approx\TdoubleKten$ and grows to the
 length of a rod by $t\approx\TdoubleRod$. Energy confines the state to a
 three-dimensional surface in phase space, and chaotic divergence takes place
-within that surface, so a computed state can wander arbitrarily far without
-leaving the surface.
+within that surface, so a computed state can end up anywhere on it while
+its energy stays correct.
 
 \begin{figure}[t]
 \centering
@@ -462,7 +498,8 @@ $\lambda\Delta T(4+\gamma)/(4\ln2)$ bits to stay at the optimum. Doubling the
 double-precision horizon of this pendulum means extrapolating beyond the times
 sampled, so we use the long-time exponent \lamBen. Then, the number of steps is
 multiplied by about \costFactor\ and some \extraBits\ more bits are needed. At
-the finite-time rate \lamStep\ of the first 160 time units, the numbers would
+the finite-time rate \lamStep\ over the interval the horizons span, the
+numbers would
 be nearer \costFactorFT\ and \extraBitsFT, but in both cases the horizon grows
 as the logarithm of the effort. In everyday units, the long-time exponent is
 $\lambda=\lamSI$~s$^{-1}$ for one-metre rods, so reducing the step tenfold adds
@@ -471,11 +508,16 @@ we saw in our first runs.
 
 A method of order $n$ replaces 4 by $n$, and we verified that the error of
 forward Euler at fixed time scales as $h^{\ordEuler}$ and that of the explicit
-midpoint rule as $h^{\ordMid}$. Forward Euler with $h=2^{-16}$ has a horizon of
-only \TEulerFine\ time units, shorter than the \TRKcoarse\ of RK4 with
-$h=2^{-4}$, and its horizons all fall inside the slow start of the motion, so
-its slope against $k$ does not give $\lambda$. Hence, for chaotic problems the
-gain from a high-order method is larger than usual.
+midpoint rule as $h^{\ordMid}$. The horizon of the midpoint rule rises by
+$\slopeMid\pm\slopeMidSE$ time units per halving, which with 2 in place of 4 in
+equation~(\ref{eq:Tk}) gives $\lambda=\lamMid\pm\lamMidSE$. Forward Euler with
+$h=2^{-16}$ has a horizon of only \TEulerFine\ time units, shorter than the
+\TRKcoarse\ of RK4 with $h=2^{-4}$, and its horizons all fall inside the slow
+start of the motion, so its slope against $k$ does not give $\lambda$. The
+advantage of a high-order method shows in the cost. To reach a horizon $T$, a
+method of order $n$ needs about $e^{\lambda T/n}$ steps, so the ratio of the
+costs of two orders grows exponentially with $T$, whereas for regular motion it
+grows only as a power of $T$.
 
 \subsection{What survives the horizon}
 
@@ -483,27 +525,28 @@ Loss of trajectory agreement need not imply loss of statistical accuracy.
 Shadowing studies~\cite{hammel1987,hammel1988,grebogi1990,sauer1997,hayes2004}
 motivate this distinction, but do not establish it for this pendulum. As a
 check on one observable, we computed the time-averaged kinetic energy over
-$10^4$ time units in single and double precision. The trajectories separate
-after about fifty time units, but the averages are 1.357 and 1.358. This
-agreement does not establish the accuracy of other averages or of the
-long-time Lyapunov exponent.
+$10^4$ time units in single and double precision, with RK4 at $h=2^{-7}$. The
+trajectories separate after about fifty time units, but the averages are
+$\keSingle\pm\keSingleSE$ and $\keDouble\pm\keDoubleSE$ (ten blocks of 1000
+time units). One average cannot vouch for all, but this supports reading the
+long-time exponent of table~\ref{tab:lambda}, also computed in double
+precision, as a property of the energy surface.
 
 \subsection{Running the project with a class}
 
-The program is the usual RK4 with the number type changed, and apart from the
-two finest reference runs everything reported here finishes in minutes on a
-laptop. In the natural sequence we followed, students first overlay animations
-of runs that differ in step or precision and see them separate. Then, they plot
-the separation on a logarithmic scale and find straight lines, fit the
-horizons, and compare the resulting $\lambda$ with a two-trajectory estimate.
+The program is the usual RK4 with the number type changed. On one core of a
+laptop one step takes about 15~$\mu$s at 53 bits and 29~$\mu$s at 237 bits, so a
+160-unit run at $h=2^{-17}$ takes 5 to 10 minutes and the 135 runs reported here
+take about three hours in all. In our project we first overlaid animations of
+runs that differ in step or precision and watched them separate. Then we plotted
+the separation on a logarithmic scale and found straight lines, fitted the
+horizons, and compared the resulting $\lambda$ with a two-trajectory estimate.
 Students without a multiple-precision library can still carry out the third
 experiment, using double precision at the best step of table~\ref{tab:best} as
 the reference for single precision. A natural extension is other energies,
 where $\lambda$ is smaller and some orbits are regular, so the error grows only
 as a power of $t$. Another is a symplectic integrator, to find out whether
-preserving phase-space structure helps with prediction. A third is other
-chaotic systems, such as the Lorenz equations, for which the double-precision
-horizon can be predicted from the known exponent before it is measured.
+preserving phase-space structure helps with prediction.
 
 \section{Conclusion}
 
@@ -512,16 +555,18 @@ depends logarithmically on the effective amplitude of that error. For the double
 integrated by RK4, that time increases by $4\ln2/\lambda$ per halving of the
 step and by $\ln2/\lambda$ per bit of precision, up to a ceiling set by
 whichever source of error is larger. In double precision, the ceiling is about
-\TBestDouble\ natural time units. The same measurements give the finite-time
-Lyapunov exponent of the trajectory to within a few per cent, and its long-time
-value to within twenty per cent. Students who complete the project see that the
+100 natural time units. The same measurements give the growth rate of a
+perturbation over the interval that the horizons span to within about five per
+cent, and they lie \lamExcessLo\ to \lamExcessHi\ per cent above the long-time
+Lyapunov exponent, within the ordinary scatter of finite-time rates. Students who complete the project see that the
 system responds to truncation and roundoff as it responds to any other
 perturbation, and they learn to ask for how long any simulation is accurate.
 
 Students who replace the right-hand side by the Lorenz equations or a driven
 pendulum in a chaotic regime can use the same RK4 and precision sweeps to test
-for logarithmic horizon gains, with slopes set by that system's growth rate
-over the interval studied.
+for logarithmic horizon gains. The known exponent of such a system gives a first
+estimate of the slopes, to be compared with its growth rate over the interval
+that the horizons span.
 
 \section*{Acknowledgments}
 This work began as a final project in Math~165, Numerical Analysis, at Harvey
@@ -531,8 +576,9 @@ OpenAI Codex (GPT-6) assisted with further revisions and LaTeX checks. The
 authors take responsibility for the content and results.
 
 \section*{Data availability statement}
-The code that produced every result and figure, the numerical data plotted, and
-two animations are provided as supplementary material.
+The code that produced every result and figure, the numerical data plotted, a
+figure of the convergence of the two-trajectory estimate, and two animations
+are provided as supplementary material.
 
 \section*{Conflict of interest}
 The authors declare no conflict of interest.
