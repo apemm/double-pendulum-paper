@@ -68,9 +68,39 @@ def run(p, k, t_max):
     }
 
 
+def tie(p, k):
+    """The update of omega1 at the step where it stops changing, as exact
+    integers: every quantity is an integer multiple of a power of two."""
+    ctx = gmpy2.get_context()
+    ctx.precision = p
+    ctx.round = gmpy2.RoundToNearest
+    two = mpfr(2)
+    h = mpfr(1) / (1 << k)
+    h6 = h / 6
+    hp = gmpy2.const_pi() / 2
+    w1 = -mpfr(1) / (1 << (k - p))              # where the velocity freezes, k >= p
+    a1, a2 = rhs(hp, hp, w1, mpfr(0), two)
+    weighted = a1 + two * (a1 + a1) + a1         # the angles do not move, so all four stages agree
+    inc = h6 * weighted
+    new = w1 + inc
+    sin_hp = float(gmpy2.sin(hp))
+    below = gmpy2.next_below(w1)
+    ctx.precision = 4 * p
+    return {"p": p, "k": k, "half_pi": str(hp.as_integer_ratio()), "sin_half_pi": sin_hp,
+            "h_over_6": str(h6.as_integer_ratio()), "accelerations": [float(a1), float(a2)],
+            "weighted_sum": float(weighted), "increment": str(inc.as_integer_ratio()),
+            "omega1": str(w1.as_integer_ratio()),
+            "next_below": str(below.as_integer_ratio()),
+            "exact_sum": str((mpfr(w1) + mpfr(inc)).as_integer_ratio()),
+            "rounded_sum": str(new.as_integer_ratio())}
+
+
 if __name__ == "__main__":
-    res = {"k12": run(11, 12, 8), "k08": run(11, 8, 2), "k12_p16": run(16, 12, 2)}
+    res = {"k12": run(11, 12, 8), "k08": run(11, 8, 2), "k12_p16": run(16, 12, 2), "tie": tie(11, 12)}
+    print("tie", json.dumps(res["tie"]))
     OUT.write_text(json.dumps(res, indent=1))
     for name, r in res.items():
+        if name == "tie":
+            continue
         print(name, json.dumps({k: v for k, v in r.items() if k != "trace"}))
         print("   trace:", r["trace"])

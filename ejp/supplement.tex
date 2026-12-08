@@ -1,0 +1,248 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{lmodern}
+\usepackage[T1]{fontenc}
+\usepackage{amsmath,amssymb,bm}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage[numbers,sort&compress]{natbib}
+\usepackage{hyperref}
+\graphicspath{{../figures/}}
+\input{../numbers.tex}
+\renewcommand{\thesection}{S\arabic{section}}
+\renewcommand{\thefigure}{S\arabic{figure}}
+\renewcommand{\thetable}{S\arabic{table}}
+
+\title{Supplementary note to ``Step size, floating-point precision and the
+predictability horizon of a simulated double pendulum: a student computational
+project''}
+\author{Arjun Pemmasani and Luke Wang}
+\date{}
+
+\begin{document}
+\maketitle
+
+\noindent This note holds the checks that the paper cites as sections S1 to
+S6. Equations (1) to (6), sections 2 to 5, figures 1 to 6 and tables 1 to 3
+are those of the paper, and the notation is the same. Time is in units of
+$\sqrt{l/g}$ and length in units of $l$. Each number is produced by the script
+named with it, from the repository's \texttt{code} folder.
+
+\section{The reference solution}
+
+How far can the reference be trusted? Write the position of the lower bob at a
+fixed time as $\bm r_h=\bm r+\bm C(t)h^4+O(h^5)$. Then
+$\bm r_h-\bm r_{h/2}\approx\tfrac{15}{16}\bm C h^4$. So the difference of 2
+runs at nested steps is $\tfrac{15}{16}$ of the error of the coarser one, and
+these differences should fall by $2^4$ per halving and keep their direction.
+They do. Write $\delta_k$ for the distance between the lower bobs of the runs
+with steps $2^{-k}$ and $2^{-k-1}$. Over the 20 time units before each
+horizon, for $10\le k\le16$, the median of $\log_2(\delta_k/\delta_{k+1})$
+lies between \nestedLo\ and \nestedHi, and successive vector differences are
+parallel to within a cosine of \nestedCos.
+
+We also checked the reference by a different method. We integrated the same
+release with an extrapolated midpoint rule~\cite{hairer1993}
+(\texttt{gbs.py}). One step of length $H=2^{-6}$ is made by the modified
+midpoint rule with $2,4,\dots,32$ substeps, and the 16 results are
+extrapolated to zero substep in powers of the substep squared, which gives
+order 32. The arithmetic has 320 bits. A second run with $H=2^{-7}$ agrees
+with the first to $\refAgree$ up to $t=160$. Against this second reference
+every horizon for $k\le16$ is unchanged at all 4 thresholds, and those for
+$k=17$ change by at most \refChange. By the same comparison the RK4 reference
+with $k=18$ reaches $d=10^{-2}$ only at $t=\refHorizon$. Its error is
+$\refErrLate$ at $t=148$, the latest horizon that we read against it at
+$\epsilon=10^{-2}$. These numbers are in \texttt{data/checks.json} under
+\texttt{reference} and \texttt{nested}, from \texttt{checks.py}.
+
+\section{Direction and observable of the perturbation}
+
+Does the growth $G$ depend on how it is measured? It hardly depends on the
+direction of the perturbation. Perturbations of $\theta_1$, of $\theta_2$, of
+$\omega_2$, of both angles with opposite signs, and of all 4 variables grow at
+one rate, which is \rateBob\ by least squares for $30<t<160$. Each perturbation
+has size $2^{-170}$, and both members of each pair are integrated with the
+extrapolation method of section S1. With opposite signs the perturbation does
+not move the lower bob at first order at the release, and by $t=1$ its
+separation is within \antiCatch\ decades of the others. Only a perturbation of
+$\omega_1$ alone does not grow, since the vector field at the release is
+$(0,0,-1,0)$ and such a perturbation is a shift in time.
+
+However, $G$ does depend on the observable. The Euclidean norm of the state
+difference grows at the same rate (\rateState), and the lower-bob separation
+lies a median of \bobBelow\ decades below it, with dips of up to \bobDip\
+decades. With the state norm as $G$, the largest miss of the predicted
+horizons for $k\ge9$ is \predMaxState\ time units, against \predMax\ with the
+lower-bob separation. So $G$ must be measured with the observable that defines
+the horizon.
+
+\section{Windows and thresholds of the straight-line fits}
+
+A fitted slope is a secant of $\ln G$ between the first and last fitted
+horizons (section 4.1). Table~\ref{tab:win} shows how the rate from the step
+sweep depends on the window. Over $7\le k\le16$ the perturbation grows at the
+net rate \netStepWin\ between the first and last horizons, and the fit gives
+\lamStep. For $7\le k\le11$ the fit gives \lamStepHalfA\ where $G$ grows at
+\netHalfA, and for $12\le k\le16$ it gives \lamStepHalfB\ where $G$ grows at
+\netHalfB. The first pair differs since $d=aG$ does not yet hold at $k=7$ and
+8, where the error of RK4 does not scale as $h^4$. For $9\le k\le16$ the fit
+gives \lamStepNine. Across the thresholds $10^{-6}$, $10^{-4}$, $10^{-2}$ and
+$10^{-1}$ the fit over $7\le k\le16$ gives \lamStepThrLo\ to \lamStepThrHi.
+
+\begin{table}[h]
+\centering
+\caption{Rate $\lambda$ from a straight-line fit of the horizon against $k$ in
+237-bit arithmetic, at $\epsilon=10^{-2}$, for windows $k_{\min}\le k\le
+k_{\max}$.}
+\label{tab:win}
+\begin{tabular}{cccccc}
+\toprule
+ & \multicolumn{5}{c}{$k_{\max}$}\\
+$k_{\min}$ & 13 & 14 & 15 & 16 & 17\\
+\midrule
+\windowRows
+\bottomrule
+\end{tabular}
+\end{table}
+
+For the precision sweep, each fit uses the precisions whose horizons lie
+between $t=\slowStart$ and 160. These are $20\le p\le64$ at $h=2^{-8}$,
+$24\le p\le80$ at $h=2^{-12}$ and $28\le p\le80$ at $h=2^{-16}$. At
+$h=2^{-12}$ the fitted span is one where $G$ grows at \netPrecWin, and the
+scatter of the roundoff amplitudes adds to the slope. Over the 3 steps and the
+4 thresholds $\lambda$ ranges from \lamPrecThrLo\ to \lamPrecThrHi. If we add
+$p=96$ at $h=2^{-12}$, whose horizon of 219 follows a long plateau of $G$,
+then the fit gives $\lamPrecLong\pm\lamPrecLongSE$. Estimates of $\gamma$ from
+2 steps at one precision range from \gammaTwoLo\ to \gammaTwoHi, so 2 steps do
+not determine it.
+
+\section{The stall at 11 bits, by hand}
+
+With $p=11$ and $h=2^{-12}$ the computed angles never change. The arithmetic
+can be followed by hand. To 11 bits $\pi/2$ is $1608\times2^{-10}$, and its
+sine rounds to 1. So equations (1) and (2) give $\ddot\theta_1=-1$ and
+$\ddot\theta_2=0$ at every stage of a step. Our program rounds $h/6$ once, to
+$1365\times2^{-25}$, and its product with the weighted sum $-6$ of the 4
+stages rounds to $-2^{-12}$, so $\omega_1$ falls by $h$ per step. After 2048
+steps $\omega_1=-1024\times2^{-11}=-\tfrac12$. Then the next 11-bit number is
+$-1025\times2^{-11}$, and the sum $-\tfrac12-2^{-12}$ lies midway between the
+2. So the tie goes to the even significand 1024, and $\omega_1$ stays at
+$-\tfrac12$. From then on the increment to $\theta_1$ is $2^{-13}$ at every
+step, a quarter of the $2^{-11}$ that would change $\theta_1$.
+
+With the same 11 bits and $h=2^{-8}$ the increment first exceeds $2^{-11}$ at
+$t=0.129$ and the pendulum falls. In general the velocity freezes at
+$2^{p-k}$ and the angle needs $|\omega_1|>2^{k-p}$. At the 6 precisions 10,
+11, 12, 13, 14 and 16 the angles stayed constant with $h=2^{-p-1}$ and moved
+with $h=2^{-p+1}$ and $2^{-p+2}$. At $h=2^{-p}$ the increment is itself a tie,
+so the outcome depends on the last bit of $\pi/2$. The values above are in
+\texttt{data/lowprec.json} and \texttt{data/stall\_grid.json}, from
+\texttt{lowprec\_check.py} and \texttt{stall\_grid.py}.
+
+\section{The two-trajectory exponent}
+
+The conventional value in table 1 is from the two-trajectory method of
+Benettin \textit{et al}~\cite{benettin1976,wolf1985}. In double precision and
+with RK4 at $h=2^{-7}$, we advance a shadow orbit with the fiducial orbit, at
+a distance of $10^{-8}$ in the Euclidean norm of the state. Once per time unit
+we add the logarithm of the growth of the separation to a running sum and
+rescale the separation vector to $10^{-8}$ along its current direction. Over
+$2\times10^4$ time units this gives $\lambda=\lamBen$, and the mean of its
+\nBlocks\ consecutive 160-unit averages has standard error \lamBenSE.
+
+Is this value converged? Runs with $h=2^{-7}$ and $2^{-8}$ and distances
+$10^{-6}$, $10^{-8}$ and $10^{-10}$ give \lamConvHalfLo\ to \lamConvHalfHi\
+after $2\times10^4$ time units and \lamConvLo\ to \lamConvHi\ after
+$4\times10^4$ (\texttt{lyapunov\_convergence.py}). Figure~\ref{fig:ben} shows
+the running estimate. After about 70 time units the computed fiducial orbit
+has left the true one, so this is the exponent of a computed orbit, which
+shadowing~\cite{hammel1987,sauer1997} suggests is close to that of a true
+orbit on the same energy surface. We also ran \nEns\ other releases from rest
+with $E=0$, with $|\theta_1|$ drawn uniformly between $\pi/3$ and $2\pi/3$. Of
+these, \nChaotic\ are chaotic with median \lamBenEns, and \nReg\ lie on
+regular orbits.
+
+Is the first stretch of the orbit unusual? Over its first 160 time units the
+$2^{-170}$ perturbation grows at the net rate \netFull, which \fracTypical\%
+of the 160-unit stretches of the long run match or exceed, so this stretch is
+typical. The growth is slow before $t=\slowStart$ (net rate \netSlow) and
+faster after it (\netAfter).
+
+\begin{figure}[ht]
+\centering
+\includegraphics[width=0.6\textwidth]{fig7_benettin}
+\caption{Running two-trajectory estimate of the largest Lyapunov exponent
+against the averaging time.}
+\label{fig:ben}
+\end{figure}
+
+\section{The short route: plots, timings and cost}
+
+Figure~\ref{fig:class} is the output of \texttt{classroom.py --full}, which
+does tasks 2 to 5 of table 3, the energy check and the control. The tasks in
+full are these.
+\begin{enumerate}
+\item Overlay animations of 2 runs that differ in step or in format, and note
+when they separate.
+\item Plot the separation from the reference on a logarithmic scale and read
+off the horizon.
+\item Plot the horizon against $k$ in double precision for $k\le9$, fit a line,
+and obtain $\lambda$ from equation (5).
+\item Perturb the release by $10^{-13}$, plot the separation $G$ of the pair,
+and predict the horizons of task 3 from $G$ and one constant.
+\item Repeat task 3 in single precision up to $k=17$ and find the best step.
+Then compare single with double precision at one step, and predict the horizon
+from the error measured when it first reaches $10^{-6}$. Then replace the
+sine and cosine by correctly rounded ones and repeat.
+\item Compare $\lambda$ with a two-trajectory estimate, and check the energy
+of a run that has passed its horizon.
+\end{enumerate}
+
+In task 5 the horizons with the single-precision sine and cosine of NumPy
+(version \classNumpy) are \classSingleList\ for $k=4$ to 11. With the 2
+functions computed in double precision and then rounded they are
+\classRoundList, and the whole run equals the 24-bit MPFR run bit for bit at
+every output time for $k=4$ to 8, which are the steps we compared, and the
+horizons are the same at all 14 steps. On the
+angles of one run the 2 versions of the functions differ in \classMismatch\%
+of calls. This rate may depend on the version of NumPy and on the processor.
+
+A regular orbit is the control. Released from rest at
+$\theta_1=\theta_2=\pi/6$, the pendulum is not chaotic. In double precision
+with $h=2^{-6}$ against $h=2^{-10}$, the error grows as $t^{\regPower}$ for
+$10\le t\le1000$ and has reached only $\regErr$ at $t=1000$.
+
+In Python one RK4 step takes about 2~$\mu$s in double precision and 9~$\mu$s
+with the single-precision type of NumPy, so the script takes about
+\classMinutes\ minutes on a laptop. With \texttt{gmpy2}, one step takes about
+15~$\mu$s at 53 bits and 29~$\mu$s at 237 bits on one core. Hence, a 160-unit
+run at $h=2^{-17}$ takes 5 to 10 minutes, and the 135 runs of the 3
+experiments take about 3 hours in all.
+
+The cost of doubling the double-precision horizon (section 5.1) uses the
+long-time exponent \lamBen\ and $\gamma=\gammaFit$, since it extrapolates
+beyond the times sampled. At the finite-window rate \lamStep\ the numbers would
+be nearer \costFactorFT\ per unit time, \costTotalFT\ in total and
+\extraBitsFT\ bits, and a tenfold smaller step would add \decadeSIFT~s for
+1~m rods. The horizon of the explicit midpoint rule rises by
+$\slopeMid\pm\slopeMidSE$ time units per halving, which with 2 in place of 4
+in equation (5) gives $\lambda=\lamMid\pm\lamMidSE$. From $p=24$ to 64 the
+longest horizon of table 2 rises by $\TmaxSlope\pm\TmaxSlopeSE$ time units per
+bit and the best $k$ by $\kBestSlope\pm\kBestSlopeSE$ per bit.
+
+\begin{figure}[ht]
+\centering
+\includegraphics[width=0.9\textwidth]{classroom}
+\caption{Output of \texttt{classroom.py}. Top left: horizon against $k$ in
+double precision (circles), the fitted line, and the horizons predicted from
+the growth of a perturbation (crosses). Top right: horizon against $k$ in
+single precision, with the sine and cosine of NumPy and with correctly rounded
+ones. Bottom left: position and energy error of a double-precision run.
+Bottom right: the regular orbit.}
+\label{fig:class}
+\end{figure}
+
+\bibliographystyle{unsrtnat}
+\bibliography{../refs}
+
+\end{document}

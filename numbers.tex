@@ -52,10 +52,12 @@
 \newcommand{\TdoubleFine}{98}
 \newcommand{\TdoubleKten}{92}
 \newcommand{\dEexp}{10}
-\newcommand{\costFactor}{2000}
-\newcommand{\extraBits}{50}
-\newcommand{\costFactorFT}{7000}
-\newcommand{\extraBitsFT}{59}
+\newcommand{\costFactor}{1900}
+\newcommand{\extraBits}{49}
+\newcommand{\costTotal}{3700}
+\newcommand{\costTotalFT}{14000}
+\newcommand{\costFactorFT}{7200}
+\newcommand{\extraBitsFT}{58}
 \newcommand{\decadeSIFT}{8}
 \newcommand{\lamSI}{0.94}
 \newcommand{\decadeSI}{10}
@@ -64,17 +66,17 @@
 40 & $2^{-9}$ & 79 & 25 \\
 53 (double) & $2^{-11}$ & 101 & 32 \\
 64 (extended) & $2^{-15}$ & 124 & 40 \\}
-\newcommand{\netFull}{0.306}
+\newcommand{\netFull}{0.303}
 \newcommand{\netSlow}{0.11}
 \newcommand{\netAfter}{0.35}
 \newcommand{\slowStart}{30}
 \newcommand{\netStepWin}{0.33}
-\newcommand{\netPrecWin}{0.37}
+\newcommand{\netPrecWin}{0.38}
 \newcommand{\TstepLo}{71}
 \newcommand{\TstepHi}{143}
 \newcommand{\TprecLo}{43}
 \newcommand{\TprecHi}{157}
-\newcommand{\fracTypical}{47}
+\newcommand{\fracTypical}{48}
 \newcommand{\nBlocks}{124}
 \newcommand{\sdOneTwenty}{0.05}
 \newcommand{\fracAbove}{14}
@@ -83,15 +85,29 @@
 \newcommand{\lamDirRestr}{0.37}
 \newcommand{\TbaseTwelve}{101}
 \newcommand{\TbaseFourteen}{124}
-\newcommand{\lamStepWinLo}{0.34}
-\newcommand{\lamStepWinHi}{0.37}
+\newcommand{\lamStepWinLo}{0.33}
+\newcommand{\lamStepWinHi}{0.39}
+\newcommand{\windowRows}{5 & 0.36 & 0.36 & 0.35 & 0.34 & 0.34 \\
+6 & 0.38 & 0.37 & 0.35 & 0.34 & 0.34 \\
+7 & 0.42 & 0.39 & 0.37 & 0.35 & 0.35 \\
+8 & 0.42 & 0.38 & 0.36 & 0.34 & 0.34 \\
+9 & 0.41 & 0.37 & 0.34 & 0.33 & 0.33 \\
+10 & 0.39 & 0.34 & 0.32 & 0.31 & 0.32 \\}
+\newcommand{\lamStepHalfA}{0.43}
+\newcommand{\lamStepHalfB}{0.27}
+\newcommand{\netHalfA}{0.38}
+\newcommand{\netHalfB}{0.26}
+\newcommand{\reorderMaxDiff}{10}
+\newcommand{\reorderTmaxDiff}{6}
+\newcommand{\reorderTmaxSlope}{1.64}
+\newcommand{\reorderTmaxSlopeSE}{0.12}
 \newcommand{\TmaxSlope}{1.75}
 \newcommand{\TmaxSlopeSE}{0.05}
-\newcommand{\TmaxSlopePred}{1.74}
+\newcommand{\TmaxSlopePred}{1.77}
 \newcommand{\kBestSlope}{0.20}
 \newcommand{\kBestSlopeSE}{0.03}
 \newcommand{\kBestSlopePred}{0.22}
-\newcommand{\kOptShift}{0.6}
+\newcommand{\kOptShift}{0.7}
 \newcommand{\slopeMid}{3.7}
 \newcommand{\slopeMidSE}{0.4}
 \newcommand{\lamMid}{0.37}
@@ -101,3 +117,79 @@
 \newcommand{\keDouble}{1.358}
 \newcommand{\keSingleSE}{0.004}
 \newcommand{\keDoubleSE}{0.003}
+\newcommand{\refChange}{0.125}
+\newcommand{\refHorizon}{156}
+\newcommand{\refErrLate}{9\times10^{-4}}
+\newcommand{\refAgree}{10^{-32}}
+\newcommand{\fracSixteen}{0.4}
+\newcommand{\nestedLo}{3.93}
+\newcommand{\nestedHi}{4.00}
+\newcommand{\nestedMin}{3.87}
+\newcommand{\nestedMax}{4.31}
+\newcommand{\nestedCos}{0.998}
+\newcommand{\rateBob}{0.345}
+\newcommand{\rateState}{0.347}
+\newcommand{\bobBelow}{0.27}
+\newcommand{\bobDip}{2.2}
+\newcommand{\antiCatch}{0.5}
+\newcommand{\oldPairDex}{0.03}
+\newcommand{\oldPairAfter}{0.9}
+\newcommand{\predMax}{0.2}
+\newcommand{\predRms}{0.07}
+\newcommand{\predMaxOther}{2.2}
+\newcommand{\predMaxCoarse}{5}
+\newcommand{\predMaxState}{9}
+\newcommand{\scatterBob}{0.06}
+\newcommand{\scatterState}{0.25}
+\newcommand{\followMedian}{0.002}
+\newcommand{\followMax}{0.15}
+\newcommand{\ownMax}{0.6}
+\newcommand{\ownRuns}{32}
+\newcommand{\leadMedian}{25}
+\newcommand{\leadMax}{63}
+\newcommand{\gammaFit}{0.50}
+\newcommand{\gammaScatter}{0.46}
+\newcommand{\gammaFactor}{3}
+\newcommand{\gammaTwoLo}{$-$0.7}
+\newcommand{\gammaTwoHi}{1.5}
+\newcommand{\oneRmsLo}{2.5}
+\newcommand{\oneRmsHi}{4.3}
+\newcommand{\oneMax}{10}
+\newcommand{\lamPrecLong}{0.30}
+\newcommand{\lamPrecLongSE}{0.02}
+\newcommand{\lamPrecThrLo}{0.32}
+\newcommand{\lamPrecThrHi}{0.35}
+\newcommand{\heldTmaxLo}{0.1}
+\newcommand{\heldTmaxHi}{9}
+\newcommand{\heldRmsLo}{2.6}
+\newcommand{\heldRmsHi}{5.9}
+\newcommand{\heldWithin}{5}
+\newcommand{\heldGammaLo}{0.51}
+\newcommand{\heldGammaHi}{0.55}
+\newcommand{\quadDiff}{4}
+\newcommand{\lamConvLo}{0.298}
+\newcommand{\lamConvHi}{0.299}
+\newcommand{\lamConvHalfLo}{0.297}
+\newcommand{\lamConvHalfHi}{0.301}
+\newcommand{\lamHigh}{33}
+\newcommand{\classLam}{0.31}
+\newcommand{\classFlatLo}{47}
+\newcommand{\classFlatHi}{48}
+\newcommand{\classRoundT}{53}
+\newcommand{\classRoundK}{7}
+\newcommand{\classMismatch}{12}
+\newcommand{\classNumpy}{2.4.2}
+\newcommand{\classSingleList}{43.0, 47.7, 48.1, 47.2, 47.8, 46.7, 47.0, 46.9}
+\newcommand{\classRoundList}{43.1, 48.8, 48.8, 52.8, 46.8, 46.7, 46.9, 48.3}
+\newcommand{\classLamFine}{0.41}
+\newcommand{\heldMax}{13}
+\newcommand{\lamStepNine}{0.33}
+\newcommand{\classBestK}{6}
+\newcommand{\classBestT}{48}
+\newcommand{\classPredMiss}{0.4}
+\newcommand{\classPredCoarse}{4}
+\newcommand{\classEarlyMiss}{0.2}
+\newcommand{\classMinutes}{15}
+\newcommand{\regPower}{0.9}
+\newcommand{\regErr}{3\times10^{-7}}
+\newcommand{\rkOrderSE}{0.0003}

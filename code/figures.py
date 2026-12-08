@@ -2,8 +2,9 @@
 
 Sized for a single journal column (3.37 in) or the full width (6.69 in), with
 no text smaller than 8 pt, written as vector PDF and as 600 dpi PNG. Colours are
-ordered light to dark within a sweep so the figures still read in greyscale, and
-line styles alternate for the same reason.
+ordered light to dark within a sweep, each curve of a sweep has its own dash
+pattern, and the curves are labelled where they cross a fixed level, so the
+figures can be read in black and white.
 """
 
 from __future__ import annotations
@@ -46,6 +47,18 @@ def shades(n, cmap="viridis", lo=0.0, hi=0.88):
     return [plt.get_cmap(cmap)(x) for x in np.linspace(hi, lo, n)]
 
 
+DASHES = ["-", (0, (5, 1.5)), (0, (1, 1)), (0, (5, 1.5, 1, 1.5)), (0, (8, 2)),
+          (0, (3, 1, 1, 1, 1, 1)), (0, (2, 2)), (0, (8, 2, 2, 2))]
+
+
+def label_at_level(ax, x, y, level, text, dx=0.0):
+    """Write text on a rising curve where it first reaches the given level."""
+    i = int(np.argmax(y >= level))
+    if y[i] >= level:
+        ax.text(x[i] + dx, level, text, fontsize=6, ha="center", va="center",
+                bbox=dict(boxstyle="round,pad=0.1", fc="w", ec="none", alpha=0.85))
+
+
 def running_max(a):
     return np.maximum.accumulate(np.where(np.isfinite(a), a, -400.0))
 
@@ -63,6 +76,8 @@ def bob_xy(y):
 
 def main():
     A = np.load(ROOT / "data" / "analysis.npz")
+    G = np.load(ROOT / "data" / "growth.npz")
+    C = json.loads((ROOT / "data" / "checks.json").read_text())
     S = json.loads((ROOT / "data" / "summary.json").read_text())
     L = np.load(ROOT / "data" / "lyapunov.npz")
     t = A["t_main"]
@@ -85,21 +100,22 @@ def main():
     fig, (a, b) = plt.subplots(2, 1, figsize=(COL, 4.3), sharex=True)
     for j, (k, c) in enumerate(zip(ks, cols)):
         ld = A[f"h_p237_k{k:02d}"]
-        ls = "-" if j % 2 == 0 else "--"
-        a.plot(t, running_max(ld), ls, color=c, label=rf"$2^{{-{k}}}$")
-        b.plot(t, running_max(ld) + 4 * k * np.log10(2.0), ls, color=c)
+        ls = DASHES[j]
+        a.plot(t, running_max(ld), ls=ls, color=c, label=rf"$2^{{-{k}}}$")
+        b.plot(t, running_max(ld) + 4 * k * np.log10(2.0), ls=ls, color=c)
+        label_at_level(a, t, running_max(ld), -6.0, str(k), dx=-4.0)
     a.axhline(np.log10(4.0), color="0.5", lw=0.6, ls=":")
     a.set_ylim(-24, 1.5)
-    a.set_ylabel(r"$\log_{10}\,(d/l)$")
+    a.set_ylabel(r"$\log_{10}\,d$")
     a.legend(title=r"step $h$", ncol=2, frameon=False, loc="lower right",
              columnspacing=1.0, handlelength=1.8)
-    lam = S["direct"]["c0_0_160"]["lambda"]
-    gl = A["ly_c0"]
-    off = np.nanmedian((running_max(A["h_p237_k12"]) + 48 * np.log10(2.0) - gl)[(t > 20) & (t < 100)])
-    b.plot(t, gl + off, color="k", lw=0.6, label="growth of a perturbation")
+    # the lower-bob separation of a perturbed pair on the true orbit, placed
+    # with the one constant A of the error model
+    gl = G["bob_th1"][: len(t)]
+    b.plot(t, gl + C["truncation"]["bob"]["log10_A"], color="k", lw=0.6, label="growth of a perturbation")
     b.set_ylim(-3, 24)
     b.set_xlim(0, 160)
-    b.set_ylabel(r"$\log_{10}\,(d/l\,h^{4})$")
+    b.set_ylabel(r"$\log_{10}\,(d\,h^{-4})$")
     b.set_xlabel(r"time $t$")
     b.legend(frameon=False, loc="lower right")
     a.text(0.04, 0.86, "(a)", transform=a.transAxes)
@@ -113,13 +129,15 @@ def main():
     cols = shades(len(ps), "plasma")
     fig, ax = plt.subplots(figsize=(COL, 2.5))
     for j, (p, c) in enumerate(zip(ps, cols)):
-        ax.plot(tp, running_max(A[f"p_p{p:03d}_k12"]), "-" if j % 2 == 0 else "--",
+        ax.plot(tp, running_max(A[f"p_p{p:03d}_k12"]), ls=DASHES[j],
                 color=c, label=str(p))
+        if p > 16:
+            label_at_level(ax, tp, running_max(A[f"p_p{p:03d}_k12"]), -3.5 if j % 2 else -6.5, str(p), dx=-5.0)
     ax.axhline(np.log10(4.0), color="0.5", lw=0.6, ls=":")
     ax.set_xlim(0, 240)
     ax.set_ylim(-32, 1.5)
     ax.set_xlabel(r"time $t$")
-    ax.set_ylabel(r"$\log_{10}\,(d/l)$")
+    ax.set_ylabel(r"$\log_{10}\,d$")
     ax.legend(title="significand bits $p$", ncol=4, frameon=False, loc="lower right",
               columnspacing=0.9, handlelength=1.6)
     save(fig, "fig3_precision_sweep")
@@ -131,14 +149,9 @@ def main():
     k_all = np.array(S["step_sweep"]["k"])
     T_all = np.array(S["step_sweep"]["horizon"]["0.01"])
     # What the horizons should be if the error is A h^4 G(t), with G(t) the
-    # measured growth of a perturbation and A fixed once from the collapse.
-    G = running_max(A["ly_c0"])
-    unsat = (t > 5) & (running_max(A["h_p237_k06"]) < -3)
-    offs = np.median([np.median((running_max(A[f"h_p237_k{k:02d}"]) + 4 * k * np.log10(2.0) - G)[unsat])
-                      for k in range(6, 17)])
-    kc = np.linspace(4, 17.4, 500)
-    Tpred = [t[np.argmax(G + offs - 4 * x * np.log10(2.0) >= -2.0)] for x in kc]
-    a.plot(kc, Tpred, "-", color="0.6", lw=0.8, zorder=0)
+    # measured growth of a perturbation and A fixed once from the collapse
+    # (checks.py).
+    a.plot(G["stair_k"], G["stair_T"], "-", color="0.6", lw=0.8, zorder=0)
     a.plot(k_all, T_all, "o", ms=3.5, mfc="w", color="k")
     kk = np.array(F["step"]["k_used"])
     a.plot(kk, F["step"]["slope"] * kk + F["step"]["intercept"], "-", color="#d95f02")
@@ -150,14 +163,8 @@ def main():
         d = S["precision_sweep"][str(kfix)]
         b.plot(d["p"], d["horizon"]["0.01"], mk, ms=3.5, mfc="w", color=c,
                label=rf"$h=2^{{-{kfix}}}$")
-    Gp = G[: len(t)]
-    unsat_p = (t > 5) & (running_max(A["p_p024_k12"])[: len(t)] < -3)
-    offp = np.median([np.median((running_max(A[f"p_p{q:03d}_k12"])[: len(t)] + q * np.log10(2.0) - Gp)[unsat_p])
-                      for q in (24, 32, 40, 53, 64, 80)])
-    pc = np.linspace(20, 82, 500)
-    Tp_pred = np.array([t[np.argmax(Gp + offp - x * np.log10(2.0) >= -2.0)] for x in pc])
-    good = Tp_pred > 0
-    b.plot(pc[good], Tp_pred[good], "-", color="0.6", lw=0.8, zorder=0)
+    good = np.isfinite(G["stair_Tp"])
+    b.plot(G["stair_p"][good], G["stair_Tp"][good], "-", color="0.6", lw=0.8, zorder=0)
     pp = np.array(F["precision"]["p_used"])
     b.plot(pp, F["precision"]["slope"] * pp + F["precision"]["intercept"], "-", color="#d95f02")
     b.set_xlabel(r"significand bits $p$")
@@ -173,10 +180,15 @@ def main():
     ax.plot(k_all, T_all, "-", color="k", lw=0.8, label="237")
     style = {24: ("v", "#e7298a"), 32: ("s", "#7570b3"), 40: ("D", "#1b9e77"),
              53: ("o", "#d95f02"), 64: ("^", "#66a61e")}
+    # points: measured. lines: predicted from the other two experiments, with
+    # the precision shown left out of the calibration (checks.py)
     for p, (mk, c) in style.items():
         d = S["mixed"][str(p)]
-        ax.plot(d["k"], d["horizon"], "-", marker=mk, ms=3.2, mfc="w", color=c, lw=0.8,
+        ax.plot(G["held_k"], G[f"held_p{p:03d}"], "-", color=c, lw=0.8)
+        ax.plot(d["k"], d["horizon"], ls="none", marker=mk, ms=3.2, mfc="w", color=c,
                 label=str(p))
+        ax.text(17.25, G[f"held_p{p:03d}"][-1], str(p), fontsize=6, va="center")
+    ax.set_xlim(3.5, 18.4)
     ax.set_xlabel(r"$k=\log_2(1/h)$")
     ax.set_xticks(range(4, 19, 2))
     ax.set_ylabel(r"horizon $T$")
@@ -188,10 +200,10 @@ def main():
     # Energy is conserved long after the trajectory is wrong.
     fig, ax = plt.subplots(figsize=(COL, 2.5))
     k = 10
-    ax.plot(t, running_max(A[f"m_p053_k{k:02d}"]), "-", color="k", label=r"trajectory error $d/l$")
+    ax.plot(t, running_max(A[f"m_p053_k{k:02d}"]), "-", color="k", label=r"trajectory error $d$")
     dE = A["dE_p053_k10"]
     ax.plot(t, np.log10(np.maximum(dE, 1e-300)), "-", color="#d95f02", lw=0.7,
-            label=r"energy error $|\Delta E|/mgl$")
+            label=r"energy error $|\Delta E|$")
     ax.set_xlim(0, 160)
     ax.set_ylim(-17, 1.5)
     ax.set_xlabel(r"time $t$")
@@ -235,8 +247,8 @@ def snapshots(S):
         ax.set_xlim(-2.15, 2.15)
         ax.set_ylim(-2.15, 2.15)
         ax.set_title(rf"$t={tt:.1f}$", fontsize=8, pad=3)
-        ax.set_xlabel(r"$x/l$")
-    axes[0].set_ylabel(r"$y/l$")
+        ax.set_xlabel(r"$x$")
+    axes[0].set_ylabel(r"$y$")
     axes[0].legend(loc="upper left", frameon=False, handlelength=2.2)
     save(fig, "fig1_snapshots")
 

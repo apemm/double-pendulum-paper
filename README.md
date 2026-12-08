@@ -8,41 +8,64 @@ fall 2025.
 
 ## Manuscript
 
-Target: European Journal of Physics, Paper (Mechanics). The manuscript and cover letter are in
-ejp/, as TeX and PDF. The manuscript has six figures and two tables, and TeXcount gives 4049 words
-including headings and captions (4290 with math units), not counting references. Both authors have
-approved submission, and it has not been uploaded yet. ejp/revision_notes.md lists the editorial
-changes and numerical checks.
+Target: European Journal of Physics, Paper (Mechanics).
+
+- ejp/manuscript.tex and .pdf: the manuscript, 16 pages, 6 figures and 3 tables. TeXcount gives
+  4216 words including headings and captions, not counting references.
+- ejp/supplement.tex and .pdf: a supplementary note of 5 pages (sections S1 to S6) with the
+  details of the checks that the manuscript cites.
+- ejp/cover_letter.tex and .pdf: the cover letter.
 
 ## Results
 
-Time is in units of sqrt(l/g), which is 0.319 s for rods 1 m long.
+Time is in units of sqrt(l/g), which is 0.319 s for rods 1 m long. The horizon T of a run is the
+first time its lower bob is 0.01 rod lengths from a reference.
 
-- With RK4 in 237-bit arithmetic the error at a fixed time scales as h^4.000, and the error curves
-  for all steps collapse onto one curve when divided by h^4. That curve is the growth of a
-  perturbation of the initial condition, which we measured separately by perturbing the start
-  by 2^-170.
-- Halving the step extends the accurate time by 4 ln2 / lambda, and each extra bit extends it by
-  ln2 / lambda. The slopes give lambda = 0.35 +/- 0.02 and 0.35 +/- 0.01. They measure the growth
-  of a perturbation between the earliest and latest fitted horizons (0.33 and 0.37 there) and are
-  17 to 18 percent above the long-time exponent 0.299 from the two-trajectory method. The first 160
-  time units are typical (net rate 0.306); the growth is slow until t = 30 and faster after, and
-  rates over 120-unit stretches scatter by 0.05, so the excess is finite-time scatter.
+- Every error curve is one growth curve G(t) times an amplitude. G is the separation of 2 runs
+  whose releases differ by 2^-170. With RK4 in 237-bit arithmetic the amplitude is A h^4 with one
+  constant A, and it gives the horizons for h = 2^-9 to 2^-17 to within 0.2 time units (rms 0.07).
+  G has to be measured with the same observable as the horizon. With the state norm the largest
+  miss is 9.
+- The reference holds. An extrapolated midpoint rule of order 32 in 320-bit arithmetic
+  (`code/gbs.py`) leaves every horizon for h >= 2^-16 unchanged at 4 thresholds, and those for
+  2^-17 change by at most 0.125. Differences of nested steps fall by 2^3.93 to 2^4.00 per halving
+  near the horizons.
+- A straight-line fit of horizon against log2 h gives lambda = 0.35 +/- 0.02, and against the
+  number of bits 0.35 +/- 0.01. These are secants of ln G between the first and last fitted
+  horizon. Moving either end of the window by 1 or 2 steps gives 0.33 to 0.39, half windows
+  give 0.43 and 0.27, the 4 thresholds give 0.35 to 0.40 (steps) and 0.32
+  to 0.35 (bits), and adding the 96-bit run gives 0.30 +/- 0.02. The long-time exponent from the
+  two-trajectory method is 0.299, and it is converged in step, separation and averaging time to
+  0.298 to 0.299 (`code/lyapunov_convergence.py`).
+- The roundoff amplitude follows 2^-p h^-gamma with gamma = 0.50 fitted over 3 steps and 9
+  precisions, but single runs scatter about the fit by 0.46 decades, a factor of 3. The error of a
+  run read over 5 time units after it first reaches 1e-6 predicts that run's horizon to within 0.6
+  time units, a median of 25 time units ahead.
+- Held-out test. With A from the step sweep and the roundoff constants fitted with the target
+  precision left out, the model predicts the best step at each of 5 precisions to within one
+  halving, the longest horizon to within 0.1 to 9 time units, and all 14 steps with rms error 2.6
+  to 5.9.
 - In double precision no step keeps the pendulum accurate past about 100 time units (32 s for 1 m
-  rods). The best step is 2^-11; 2^-17 costs 64 times as much and gives 98. In single precision the
-  best is 53, at 2^-7, and it falls to 30 by 2^-17.
-- With 11-bit arithmetic and h = 2^-12 the pendulum never moves. The velocity falls by exactly h per
-  step for 2048 steps and reaches -1/2 at t = 1/2, where h is half a unit in its last place, so
-  round-to-even freezes it. The increment to the angle is then 2^-13 forever, a quarter of the
-  2^-11 needed to change the angle. With h = 2^-8 the angle first moves at t = 0.129. On a grid of
-  24 cases every h < 2^-p stalled and every h > 2^-p moved, and at h = 2^-p the increment is a tie
-  decided by the last bit of pi/2 (`code/lowprec_check.py`, `code/stall_grid.py`).
-- The cost of a longer horizon depends on which exponent is used. Doubling the double-precision
-  horizon takes about 2000 times the steps and 50 more bits at the long-time 0.299, or 7000 and 59
-  at the finite-time 0.35.
+  rods). The best step is 2^-11. In single precision the best is 53, at 2^-7.
+- With 11-bit arithmetic and h = 2^-12 the pendulum never moves. The velocity falls by h per step
+  for 2048 steps and reaches -1/2, where the next sum is a tie that rounds to even, so it freezes.
+  The increment to the angle is then 2^-13, a quarter of the 2^-11 needed to change the angle
+  (`code/lowprec_check.py`, `code/stall_grid.py`).
+- The roundoff-limited horizons depend on the order of the arithmetic operations
+  (`code/reorder_check.py`).
+- Doubling the double-precision horizon at the long-time rate takes about 1900 times the steps per
+  unit time, 3700 times in total, and 49 more bits.
 - Energy is conserved to 4e-11 in a double-precision run whose trajectory is lost at t = 92.
-- The original observation, that a step 10 times smaller bought only 5 to 10 more seconds, is
-  4 ln10 / lambda = 10 s.
+- Kinetic-energy averages over 1e4 time units agree between single and double precision
+  (1.357 +/- 0.004 and 1.358 +/- 0.003), although the trajectories part after about 50 time units.
+- The short route for a class uses hardware floats only (`code/classroom.py`, about 15 minutes with both single-precision sweeps).
+  It gives lambda = 0.31 from 6 double-precision horizons (0.41 from the finest 3), predicts those horizons from the
+  measured growth to within 0.4 for h = 2^-8 and 2^-9 and to within 4 for coarser steps, and finds the best single-precision step at 2^-6
+  with T = 48, against 53 at 2^-7 in the main runs. The 2 programs do the same operations in the
+  same order. The cause is that NumPy's float32 sine and cosine are not correctly rounded (they
+  differ from the correctly rounded value in 12% of calls on this orbit, NumPy 2.4.2). With the 2
+  functions computed in double precision and then rounded, the float32 run equals the 24-bit
+  MPFR run bit for bit for k = 4 to 8, and the horizons agree at all 14 steps.
 
 ## Prior work
 
@@ -51,7 +74,7 @@ literature for other systems, and the manuscript cites them:
 
 - Li, Zeng and Chou (2001): a given precision has a best step and a longest reliable time.
 - Kehlet and Logg (2017): an error estimate of the form used here, with accumulated roundoff
-  proportional to h^-1/2. Our fitted exponent is 0.6.
+  proportional to h^-1/2. Our fitted exponent is 0.50, with a scatter of a factor of 3.
 - Wang and Li (2014, arXiv): reliable time is linear in the number of digits with slope
   ln B / lambda, which is the ln2 / lambda per bit law.
 - Mendes and Nepomuceno (2016): the Lyapunov exponent from the divergence of two computations that
@@ -75,8 +98,10 @@ there; the cause is the rounding stall above), and replacing h = 1e-4 by 2^-13 k
 state, and it lists relating the divergence time to the Lyapunov exponent as future work. The
 manuscript cites the thesis at each of these 3 points.
 
-We have requested the full Calvao and Penna paper but have not read it yet. The manuscript cites it
-as a review of numerical methods and says nothing about an optimum step in it.
+We have read the abstract of Calvao and Penna (Crossref record, 20 November 2026) but not the full
+paper. The abstract says the paper reviews algorithms and techniques used to study the double
+pendulum and presents new results. The manuscript says only that, and says nothing about an optimum
+step in it. Read the full paper before the revised manuscript is sent.
 
 ## Changes from the original project
 
@@ -94,7 +119,9 @@ as a review of numerical methods and says nothing about an optimum step in it.
 ## Reproducing everything
 
 Needs Python 3 with numpy, matplotlib and gmpy2 (imageio-ffmpeg is optional, for MP4 output), and a
-TeX distribution with lmodern, natbib, amsmath, graphicx, booktabs, setspace and hyperref.
+TeX distribution with lmodern, natbib, amsmath, graphicx, booktabs, setspace and hyperref. The
+results here were made with Python 3.14.3, gmpy2 2.3.1 (MPFR 4.2.2, GMP 6.3.0), numpy 2.4.2 and
+matplotlib 3.10.8 on Windows, where the interpreter is `py -3`.
 
 ```
 cd code
@@ -104,7 +131,12 @@ python orders.py 16        # Euler and midpoint check
 python shadow_check.py     # long-time averages in single and double precision
 python lowprec_check.py    # the 11-bit stall, step by step
 python stall_grid.py       # the stall rule on a grid of precisions and steps
-python analysis.py         # error curves, horizons, fits -> data/*.json, numbers.tex
+python reorder_check.py 16 # the same RK4 with the operations in a different order, about 15 minutes
+python extra_runs.py 12    # midpoint-extrapolation reference and perturbed pairs, about 10 minutes
+python checks.py           # reference, growth, amplitude and held-out checks -> data/checks.json
+python lyapunov_convergence.py  # exponent against step, separation and time
+python classroom.py --full # the hardware-only route for a class, about 15 minutes
+python analysis.py --refit # error curves, horizons, fits -> data/*.json, numbers.tex
 python figures.py          # figures/*.pdf and *.png
 python animate.py both     # animations/*.gif and *.mp4
 ```
@@ -119,16 +151,16 @@ pdflatex manuscript.tex
 bibtex manuscript
 pdflatex manuscript.tex
 pdflatex manuscript.tex
+pdflatex supplement.tex     # after bibtex supplement, as for the manuscript
 pdflatex cover_letter.tex
 texcount -inc -sum manuscript.tex
 ```
 
-Most numbers in the paper are macros in numbers.tex, generated by analysis.py. The paired
-horizon-shift comparison is described in ejp/revision_notes.md.
+Most numbers in the paper are macros in numbers.tex, generated by analysis.py.
 
 ## Layout
 
-- ejp/: manuscript, cover letter and revision notes
+- ejp/: manuscript, supplementary note and cover letter
 - figures/: figures in PDF and PNG
 - animations/: step-size and precision animations in GIF and MP4
 - code/: integrator, simulation drivers, analysis and plotting

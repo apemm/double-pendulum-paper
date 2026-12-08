@@ -80,5 +80,22 @@
     "theta1_after": 1.570770263671875
    }
   ]
+ },
+ "tie": {
+  "p": 11,
+  "k": 12,
+  "half_pi": "(mpz(201), mpz(128))",
+  "sin_half_pi": 1.0,
+  "h_over_6": "(mpz(1365), mpz(33554432))",
+  "accelerations": [
+   -1.0,
+   0.0
+  ],
+  "weighted_sum": -6.0,
+  "increment": "(mpz(-1), mpz(4096))",
+  "omega1": "(mpz(-1), mpz(2))",
+  "next_below": "(mpz(-1025), mpz(2048))",
+  "exact_sum": "(mpz(-2049), mpz(4096))",
+  "rounded_sum": "(mpz(-1), mpz(2))"
  }
 }
