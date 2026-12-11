@@ -1,0 +1,217 @@
+% Draft of the response to the referees. Local file, not tracked.
+% Each \point gives the comment in brief. Replace it with the referee's own
+% words before this is sent, and check every reply against the report.
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=2.5cm]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{amsmath}
+\usepackage{enumitem}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{6pt}
+\newcommand{\point}[1]{\par\medskip\textit{#1}\par}
+\begin{document}
+
+\begin{center}
+\large Response to the referees\\[4pt]
+\normalsize EJP-111290, ``Step size, floating-point precision and the
+predictability horizon of a simulated double pendulum: a student computational
+project''\\
+Arjun Pemmasani and Luke Wang
+\end{center}
+
+We thank the 3 referees for their reports. Each asked what the project teaches
+beyond the logarithmic law, and that question changed the paper. The law is now
+the starting point, and the project tests the assumptions behind it. Below we
+answer each point in turn. Section, equation, figure and table numbers are
+those of the revised manuscript, and S1 to S6 are the sections of a new
+supplementary note. The marked-up PDF shows every change against the submitted
+version.
+
+\section*{Summary of the changes}
+
+\begin{itemize}[leftmargin=*]
+\item Section 3 derives the model from 3 named assumptions.
+\item Section 2.3 and S1 check the reference solution, including against a
+second reference computed by a different method.
+\item The growth $G(t)$ of a perturbation is measured on the true orbit and
+with the observable that defines the horizon. With one fitted constant it gives
+the horizons for $9\le k\le17$ to within 0.2 time units (section 4.1).
+\item The slopes are presented as secants of $\ln G$, with their dependence on
+the window and the threshold (sections 4.1 to 4.3, S3).
+\item The exponent $\gamma$ is fitted over 3 steps, with its scatter, and the
+third experiment is now a held-out test of the model (sections 4.2 and 4.4).
+\item Section 5.3 has a table of tasks and a route that needs only hardware
+arithmetic, with a script that produces its results.
+\item The main text has 4219 words by TeXcount. The details of the checks are
+in the supplementary note of 6 pages.
+\end{itemize}
+
+\section*{Referee 1}
+
+\point{The educational contribution: the result follows in 2 lines from
+exponential growth, so what does a student learn from the simulation?}
+
+We agree that confirming the law teaches little, and the introduction now says
+so. The project instead tests the assumptions behind the law, and it finds 3
+places where the law fails. The horizons rise in steps, which the measured
+growth of a perturbation predicts and a straight line does not. The amplitude
+of the roundoff error is not a smooth function of the step and the precision,
+so the best step can be predicted only to within one halving. At low precision
+and a small step the computed angles never change. Table 3 lists the tasks,
+what each one tests and the result, and most of the tests fail. Section 5.3
+gives the course in which the project fits and what students need. It also
+says that only the 2 authors have carried out the project and that no class
+has yet done so.
+
+\point{The model equation is asserted and not derived.}
+
+Section 3 now derives equation (4) from the error recurrence. We name the 3
+assumptions (one unstable direction, one growth factor $G$ for errors made at
+any time, and independent roundoff errors), write out the 2 sums, and say
+where each assumption can fail. The sum of the 2 amplitudes is an envelope
+that lies at most $\sqrt2$ above the quadrature form, and using quadrature
+moves a prediction by at most 4 time units (section 4.4).
+
+\point{The model is not tested, and its limits are not shown.}
+
+Section 4.4 is now a test. For each of 5 working precisions we take $A$ from
+the first experiment and fit $B$ and $\gamma$ to the second with that precision
+left out, and then we predict the third. The predicted best step is within one
+halving of the measured one at all 5 precisions. The longest horizon is within
+0.1 to 9 time units, the rms error over the 14 steps is 2.6 to 5.9, and the
+largest miss is 13. We report these residuals and say where they come from.
+Section 4.2 gives the scatter of the roundoff amplitude and the case where the
+model fails altogether.
+
+\point{The statement about what students commonly believe is not supported.}
+
+We removed it. The paper no longer says what students believe or what they are
+asked.
+
+\section*{Referee 2, major points}
+
+\point{M1. The reference solution is a finer run of the same method. Is it
+accurate at the times where the horizons are read?}
+
+Section 2.3 and S1 now check this in 2 ways. First, near the horizons the
+differences of runs at nested steps fall by $2^{3.93}$ to $2^{4.00}$ per
+halving for $10\le k\le16$ and keep their direction (cosine 0.998). Second, we
+integrated the release by a different method, an extrapolated midpoint rule of
+order 32 in 320-bit arithmetic. Against this reference every horizon for
+$k\le16$ is unchanged at all 4 thresholds, and those for $k=17$ change by at
+most 0.125. Section 2.4 now says that the precision sweep measures agreement
+with the discrete orbit of its step.
+
+\point{M2. The threshold is arbitrary, and it is not clear what the fitted
+slope measures.}
+
+We now call the tolerance our choice and report results at $10^{-6}$,
+$10^{-4}$, $10^{-2}$ and $10^{-1}$. Section 4.1 shows that the slope is a
+secant of $\ln G$ between the first and last fitted horizons, so it depends on
+the window and on the threshold. Moving either end of the window by 1 or 2
+steps gives $\lambda$ from 0.33 to 0.39, the 2 halves give 0.43 and 0.27, the
+4 thresholds give 0.35 to 0.40, and the fit over $9\le k\le16$ gives 0.33. S3
+tabulates all 20 windows. We measured $G$ for perturbations in 5 directions,
+which grow at one rate, and with 2 observables. The predicted horizons now use
+the observable that defines the horizon, which reduced the largest miss for
+$k\ge9$ from 9 time units to 0.2.
+
+\point{M3. The exponent $\gamma$ rests on 2 steps.}
+
+We now fit $\gamma$ over 26 runs at 3 steps and obtain 0.50. The amplitudes
+scatter about the fit by 0.46 decades, a factor of about 3, and an estimate
+from 2 steps at one precision ranges from $-0.7$ to 1.5. So we say that the
+model gives the trend and that one run draws one amplitude. We also added a
+result that does not need $\gamma$. The error of a run measured early predicts
+the horizon of that run to within 0.6 time units, for all 32 runs.
+
+\point{M4. A test of the model on data not used to calibrate it.}
+
+This is the held-out test of section 4.4, described in our reply to Referee 1.
+Figure 5 now shows the predictions as lines and the measurements as points.
+
+\section*{Referee 2, minor points}
+
+\begin{description}[leftmargin=1.5em,style=nextline]
+\item[m1 to m3. Equations of motion, the release and units.] Section 2.1 gives
+the coupled Lagrange equations before the solved form, states the release as
+$\theta_1=\theta_2=+\pi/2$ with both rods pointing the same way, and says that
+$t$, $d$ and $E$ are dimensionless.
+\item[m4, m5. The meaning of $p$ and the rounding rule.] Section 2.2 defines
+$p$ as the number of significand bits, defines the rounding unit $2^{-p}$,
+states the rule (nearest, ties to even), and says that 237 bits is the
+significand of the 256-bit format.
+\item[m6. The best step.] We now find $k_{\mathrm{opt}}$ by setting the
+derivative of the amplitude to zero. It is about 0.7 of a halving finer than
+the crossover $k^\ast$. The logarithm has its parentheses.
+\item[m7 to m9. The benchmark exponent.] Section 4.3 and S5 give the method,
+step, precision, norm, renormalisation and the choice of the ensemble. Other
+steps, other initial distances and twice the averaging time give 0.298 to
+0.299. Table 1 has a column for the window of each estimate.
+\item[m10. The stall.] Section 4.2 explains it and S4 follows the 11-bit
+arithmetic by hand.
+\item[m11. Cost.] Section 5.1 separates the cost per unit time (a factor of
+about 1870) from the total cost (about 3740) and gives the extra bits.
+\item[m12. Energy.] Reworded. A small energy error does not certify a
+trajectory.
+\item[m13. Figures.] Figures 2, 4 and 5 now use distinct dash patterns and
+direct labels, so they can be read without colour.
+\item[m14. Long-time averages.] Restored as section 5.2, as one example with a
+caveat and a reference.
+\item[m15. A route without multiple precision.] Section 5.3, table 3 and the
+script \texttt{classroom.py}. It runs in about 15 minutes on a laptop.
+\item[Final remarks.] The software versions are listed with the supplementary
+material. We added the references on the computational uncertainty principle,
+on interval extensions and on numerical noise that were suggested.
+\end{description}
+
+\section*{Referee 3}
+
+\point{M1. State the assumptions of the model, and say which $\lambda$ it
+contains.}
+
+Section 3 does both. The $\lambda$ of equations (6) and (7) is an effective
+growth rate over the interval that the horizons span, and it equals the
+largest Lyapunov exponent only in the limit of long times. Section 4.3 says
+that our evidence for the asymptotic exponent is the two-trajectory
+calculation alone.
+
+\point{M2. The threshold and the slope.}
+
+See our reply to Referee 2, M2.
+
+\point{m1 to m3. The meaning of $p$, an illustration of the stall, and
+figures in black and white.}
+
+See our replies to Referee 2, m4, m10 and m13.
+
+\section*{Changes that were not requested}
+
+\begin{itemize}[leftmargin=*]
+\item While the paper was under review we corrected our explanation of why the
+fitted rates exceed the long-time exponent. The first 160 time units are
+typical of the orbit. The growth is slow before $t=30$ and faster after it,
+and a slope measures the growth between its first and last horizons
+(section 4.3).
+\item Table 2 has a note on a second program that does the same operations in
+a different order. Where roundoff dominates its horizons differ by up to 10
+time units.
+\item The stall is now stated for the 6 precisions that we tested.
+\item The short route found a difference between NumPy's single precision and
+24-bit MPFR. The cause is that NumPy's single-precision sine and cosine are
+not correctly rounded. With correctly rounded functions the 2 runs are equal
+bit for bit at all 14 steps (section 5.3, S6).
+\item To keep the length near the journal's guide we moved the details of the
+checks to the supplementary note and removed the midpoint-rule comparison, the
+extensions to other systems, and 4 citations from the main text.
+\item The abstract, introduction and conclusion were rewritten to match the
+above.
+\end{itemize}
+
+\section*{Not done}
+
+No class has yet used the project, so we give no student times and no
+classroom evaluation. The paper says so in section 5.3.
+
+\end{document}
