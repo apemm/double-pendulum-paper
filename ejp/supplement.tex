@@ -23,10 +23,10 @@ project''}
 \maketitle
 
 \noindent This note holds the checks that the paper cites as sections S1 to
-S6. Equations (1) to (6), sections 2 to 5, figures 1 to 6 and tables 1 to 3
+S6. Equations (1) to (7), sections 2 to 5, figures 1 to 6 and tables 1 to 3
 are those of the paper, and the notation is the same. Time is in units of
 $\sqrt{l/g}$ and length in units of $l$. Each number is produced by the script
-named with it, from the repository's \texttt{code} folder.
+named with it, in the \texttt{code} folder of the supplementary material.
 
 \section{The reference solution}
 
@@ -155,9 +155,10 @@ $10^{-6}$, $10^{-8}$ and $10^{-10}$ give \lamConvHalfLo\ to \lamConvHalfHi\
 after $2\times10^4$ time units and \lamConvLo\ to \lamConvHi\ after
 $4\times10^4$ (\texttt{lyapunov\_convergence.py}). Figure~\ref{fig:ben} shows
 the running estimate. After about 70 time units the computed fiducial orbit
-has left the true one, so this is the exponent of a computed orbit, which
-shadowing~\cite{hammel1987,sauer1997} suggests is close to that of a true
-orbit on the same energy surface. We also ran \nEns\ other releases from rest
+has left the true one, so this is the exponent of a computed orbit. A
+computed orbit of a chaotic system can stay close to some true orbit for a
+long time~\cite{hammel1987,sauer1997}, and we assume that its exponent is
+that of a typical true orbit on the same energy surface. We also ran \nEns\ other releases from rest
 with $E=0$, with $|\theta_1|$ drawn uniformly between $\pi/3$ and $2\pi/3$. Of
 these, \nChaotic\ are chaotic with median \lamBenEns, and \nReg\ lie on
 regular orbits.
@@ -187,12 +188,13 @@ when they separate.
 \item Plot the separation from the reference on a logarithmic scale and read
 off the horizon.
 \item Plot the horizon against $k$ in double precision for $k\le9$, fit a line,
-and obtain $\lambda$ from equation (5).
+and obtain $\lambda$ from equation (6).
 \item Perturb the release by $10^{-13}$, plot the separation $G$ of the pair,
 and predict the horizons of task 3 from $G$ and one constant.
 \item Repeat task 3 in single precision up to $k=17$ and find the best step.
 Then compare single with double precision at one step, and predict the horizon
-from the error measured when it first reaches $10^{-6}$. Then replace the
+from the error measured when it first reaches $10^{-6}$, and not before
+$t=30$ (all 3 runs of the script are read from $t=30$). Then replace the
 sine and cosine by correctly rounded ones and repeat.
 \item Compare $\lambda$ with a two-trajectory estimate, and check the energy
 of a run that has passed its horizon.
@@ -201,9 +203,10 @@ of a run that has passed its horizon.
 In task 5 the horizons with the single-precision sine and cosine of NumPy
 (version \classNumpy) are \classSingleList\ for $k=4$ to 11. With the 2
 functions computed in double precision and then rounded they are
-\classRoundList, and the whole run equals the 24-bit MPFR run bit for bit at
-every output time for $k=4$ to 8, which are the steps we compared, and the
-horizons are the same at all 14 steps. On the
+\classRoundList. The script \texttt{single\_check.py} compares this run with
+the 24-bit MPFR run, and the 2 are equal bit for bit at every recorded time
+up to $t=160$ for all 14 steps, $k=4$ to 17. With the functions of NumPy no
+step gives an equal run. On the
 angles of one run the 2 versions of the functions differ in \classMismatch\%
 of calls. This rate may depend on the version of NumPy and on the processor.
 
@@ -226,9 +229,7 @@ be nearer \costFactorFT\ per unit time, \costTotalFT\ in total and
 \extraBitsFT\ bits, and a tenfold smaller step would add \decadeSIFT~s for
 1~m rods. The horizon of the explicit midpoint rule rises by
 $\slopeMid\pm\slopeMidSE$ time units per halving, which with 2 in place of 4
-in equation (5) gives $\lambda=\lamMid\pm\lamMidSE$. From $p=24$ to 64 the
-longest horizon of table 2 rises by $\TmaxSlope\pm\TmaxSlopeSE$ time units per
-bit and the best $k$ by $\kBestSlope\pm\kBestSlopeSE$ per bit.
+in equation (6) gives $\lambda=\lamMid\pm\lamMidSE$.
 
 \begin{figure}[ht]
 \centering
@@ -242,6 +243,7 @@ Bottom right: the regular orbit.}
 \label{fig:class}
 \end{figure}
 
+\clearpage
 \bibliographystyle{unsrtnat}
 \bibliography{../refs}
 

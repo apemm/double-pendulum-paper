@@ -11,8 +11,8 @@ fall 2025.
 Target: European Journal of Physics, Paper (Mechanics).
 
 - ejp/manuscript.tex and .pdf: the manuscript, 16 pages, 6 figures and 3 tables. TeXcount gives
-  4216 words including headings and captions, not counting references.
-- ejp/supplement.tex and .pdf: a supplementary note of 5 pages (sections S1 to S6) with the
+  4219 words including headings and captions, not counting references.
+- ejp/supplement.tex and .pdf: a supplementary note of 6 pages (sections S1 to S6) with the
   details of the checks that the manuscript cites.
 - ejp/cover_letter.tex and .pdf: the cover letter.
 
@@ -65,12 +65,12 @@ first time its lower bob is 0.01 rod lengths from a reference.
   same order. The cause is that NumPy's float32 sine and cosine are not correctly rounded (they
   differ from the correctly rounded value in 12% of calls on this orbit, NumPy 2.4.2). With the 2
   functions computed in double precision and then rounded, the float32 run equals the 24-bit
-  MPFR run bit for bit for k = 4 to 8, and the horizons agree at all 14 steps.
+  MPFR run bit for bit at every recorded time for all 14 steps, k = 4 to 17 (`code/single_check.py`).
 
 ## Prior work
 
 A literature search on 19 September 2026 found the main results already in the research
-literature for other systems, and the manuscript cites them:
+literature for other systems, and the manuscript cites these:
 
 - Li, Zeng and Chou (2001): a given precision has a best step and a longest reliable time.
 - Kehlet and Logg (2017): an error estimate of the form used here, with accumulated roundoff
@@ -79,10 +79,10 @@ literature for other systems, and the manuscript cites them:
   ln B / lambda, which is the ln2 / lambda per bit law.
 - Mendes and Nepomuceno (2016): the Lyapunov exponent from the divergence of two computations that
   round differently.
-- Hayes (2004) and Faux and Godolphin (2021), both in AJP: shadowing, and floating-point pitfalls
-  for students.
-- Calvao and Penna (2015) in EJP and Rafat, Wheatland and Bedding (2009) in AJP: numerical studies
-  of the double pendulum.
+- Calvao and Penna (2015) in EJP: a review of numerical methods for the double pendulum. Its
+  section 3 notes that RK4 has a best step near 10^-4 in double precision and that a smaller
+  step loses accuracy. It gives no relation between the step, the precision and the time for
+  which a run stays accurate.
 - Wild (2019): an undergraduate thesis at James Madison University that varies the word size in
   double pendulum simulations.
 
@@ -96,12 +96,7 @@ formats stay accurate longer, the 11-bit solution is constant at h = 1e-4 (put d
 there; the cause is the rounding stall above), and replacing h = 1e-4 by 2^-13 keeps the 53- and
 64-bit runs accurate longer. Its results are qualitative, judged by eye from the l2 norm of the
 state, and it lists relating the divergence time to the Lyapunov exponent as future work. The
-manuscript cites the thesis at each of these 3 points.
-
-We have read the abstract of Calvao and Penna (Crossref record, 20 November 2026) but not the full
-paper. The abstract says the paper reviews algorithms and techniques used to study the double
-pendulum and presents new results. The manuscript says only that, and says nothing about an optimum
-step in it. Read the full paper before the revised manuscript is sent.
+manuscript cites the thesis for the first 2.
 
 ## Changes from the original project
 
@@ -111,8 +106,8 @@ step in it. Read the full paper before the revised manuscript is sent.
   precision. The original used g = 9.8.
 - Precisions follow the IEEE significand widths (24, 53, 64, 113, 237). The original list
   (11, 23, 52, 113, 237) mixed significand and fraction widths.
-- In the precision sweep each run is compared with the 237-bit run at the *same* step, so the
-  truncation error cancels exactly and only roundoff is left.
+- In the precision sweep each run is compared with the 237-bit run at the *same* step, so both
+  runs apply the same discrete map and only roundoff separates them.
 - Python with gmpy2 instead of Julia's BigFloat. Both wrap MPFR. The initial condition, the
   integrator and the 237-bit reference are unchanged.
 
@@ -136,6 +131,7 @@ python extra_runs.py 12    # midpoint-extrapolation reference and perturbed pair
 python checks.py           # reference, growth, amplitude and held-out checks -> data/checks.json
 python lyapunov_convergence.py  # exponent against step, separation and time
 python classroom.py --full # the hardware-only route for a class, about 15 minutes
+python single_check.py     # float32 against 24-bit MPFR at every step, about 15 minutes
 python analysis.py --refit # error curves, horizons, fits -> data/*.json, numbers.tex
 python figures.py          # figures/*.pdf and *.png
 python animate.py both     # animations/*.gif and *.mp4

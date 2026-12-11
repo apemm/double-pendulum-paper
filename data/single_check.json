@@ -1,0 +1,194 @@
+{
+ "t_end": 160,
+ "numpy": "2.4.2",
+ "rounded": {
+  "4": {
+   "equal": true,
+   "states": 2561,
+   "states_differing": 0,
+   "first_difference_t": null
+  },
+  "5": {
+   "equal": true,
+   "states": 2561,
+   "states_differing": 0,
+   "first_difference_t": null
+  },
+  "6": {
+   "equal": true,
+   "states": 2561,
+   "states_differing": 0,
+   "first_difference_t": null
+  },
+  "7": {
+   "equal": true,
+   "states": 2561,
+   "states_differing": 0,
+   "first_difference_t": null
+  },
+  "8": {
+   "equal": true,
+   "states": 2561,
+   "states_differing": 0,
+   "first_difference_t": null
+  },
+  "9": {
+   "equal": true,
+   "states": 2561,
+   "states_differing": 0,
+   "first_difference_t": null
+  },
+  "10": {
+   "equal": true,
+   "states": 2561,
+   "states_differing": 0,
+   "first_difference_t": null
+  },
+  "11": {
+   "equal": true,
+   "states": 2561,
+   "states_differing": 0,
+   "first_difference_t": null
+  },
+  "12": {
+   "equal": true,
+   "states": 2561,
+   "states_differing": 0,
+   "first_difference_t": null
+  },
+  "13": {
+   "equal": true,
+   "states": 2561,
+   "states_differing": 0,
+   "first_difference_t": null
+  },
+  "14": {
+   "equal": true,
+   "states": 2561,
+   "states_differing": 0,
+   "first_difference_t": null
+  },
+  "15": {
+   "equal": true,
+   "states": 2561,
+   "states_differing": 0,
+   "first_difference_t": null
+  },
+  "16": {
+   "equal": true,
+   "states": 2561,
+   "states_differing": 0,
+   "first_difference_t": null
+  },
+  "17": {
+   "equal": true,
+   "states": 2561,
+   "states_differing": 0,
+   "first_difference_t": null
+  }
+ },
+ "numpy_sincos": {
+  "4": {
+   "equal": false,
+   "states": 2561,
+   "states_differing": 2508,
+   "first_difference_t": 0.625
+  },
+  "5": {
+   "equal": false,
+   "states": 2561,
+   "states_differing": 2538,
+   "first_difference_t": 1.4375
+  },
+  "6": {
+   "equal": false,
+   "states": 2561,
+   "states_differing": 2513,
+   "first_difference_t": 3.0
+  },
+  "7": {
+   "equal": false,
+   "states": 2561,
+   "states_differing": 2544,
+   "first_difference_t": 0.75
+  },
+  "8": {
+   "equal": false,
+   "states": 2561,
+   "states_differing": 2548,
+   "first_difference_t": 0.8125
+  },
+  "9": {
+   "equal": false,
+   "states": 2561,
+   "states_differing": 2450,
+   "first_difference_t": 0.5
+  },
+  "10": {
+   "equal": false,
+   "states": 2561,
+   "states_differing": 2383,
+   "first_difference_t": 3.5625
+  },
+  "11": {
+   "equal": false,
+   "states": 2561,
+   "states_differing": 2531,
+   "first_difference_t": 0.25
+  },
+  "12": {
+   "equal": false,
+   "states": 2561,
+   "states_differing": 2509,
+   "first_difference_t": 0.25
+  },
+  "13": {
+   "equal": false,
+   "states": 2561,
+   "states_differing": 2509,
+   "first_difference_t": 3.25
+  },
+  "14": {
+   "equal": false,
+   "states": 2561,
+   "states_differing": 2452,
+   "first_difference_t": 6.8125
+  },
+  "15": {
+   "equal": false,
+   "states": 2561,
+   "states_differing": 2533,
+   "first_difference_t": 0.3125
+  },
+  "16": {
+   "equal": false,
+   "states": 2561,
+   "states_differing": 2517,
+   "first_difference_t": 0.125
+  },
+  "17": {
+   "equal": false,
+   "states": 2561,
+   "states_differing": 2466,
+   "first_difference_t": 1.25
+  }
+ },
+ "rounded_equal_k": [
+  4,
+  5,
+  6,
+  7,
+  8,
+  9,
+  10,
+  11,
+  12,
+  13,
+  14,
+  15,
+  16,
+  17
+ ],
+ "numpy_equal_k": [],
+ "seconds": 928
+}

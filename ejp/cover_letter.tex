@@ -7,36 +7,31 @@
 \begin{letter}{The Editor\\ European Journal of Physics}
 \opening{Dear Editor,}
 
-When numerical error grows exponentially at rate $\lambda$, reducing its
-effective amplitude by a factor $r$ extends the accuracy horizon by
-$\ln r/\lambda$. For RK4 in the truncation-dominated regime, a tenfold smaller
-step buys $4\ln10$ Lyapunov times, and a wider floating-point format gives
-similarly fixed gains when roundoff dominates. This limitation applies across
-chaotic simulations. The double pendulum gives students a familiar system in
-which to measure it.
-
 We submit the manuscript ``Step size, floating-point precision and the
 predictability horizon of a simulated double pendulum: a student computational
 project'' for consideration as a Paper in the Mechanics section of
 \emph{European Journal of Physics}.
 
+For how long does a fixed-step simulation of a double pendulum follow the true
+motion? In the project the floating-point precision is a parameter of the
+program, so the step and the precision vary independently and the errors of
+truncation and of roundoff are measured separately. Students test the usual
+law of exponential error growth and find where it holds and where it fails.
 The project began in our undergraduate numerical analysis course and fits the
-journal's interest in original students' computational physics projects. We
-vary step size and precision independently, measure truncation and roundoff
-separately, and recover the finite-time Lyapunov exponent from the accuracy
-horizon's slopes. The project makes an established error-growth argument
-accessible through experiments students can run themselves.
+journal's interest in original students' computational physics projects.
 
 \textbf{Intended level.} Advanced undergraduate, in physics or applied
 mathematics. The reader needs the fourth-order Runge--Kutta method, the idea of a
 floating-point number, and the definition of a Lyapunov exponent.
 
-\textbf{Usefulness to physics education.} Students measure the Lyapunov
-exponent through quantities they control in their programs. They learn why a
-smaller step can shorten the accuracy horizon and why small energy error does
-not certify a trajectory. The project has been carried out by its two authors
-and not yet by a class. The manuscript gives a sequence of tasks, a route that
-needs only single and double precision, and measured run times.
+\textbf{Usefulness to physics education.} Students measure the growth of a
+perturbation and use it to predict when a run fails. They learn that the slope
+of the horizon against the step is a growth rate over a finite window, which
+here lies above the Lyapunov exponent, why a smaller step can shorten the
+horizon, and why a small energy error does not certify a trajectory. The
+project has been carried out by its 2 authors and not yet by a class. The
+manuscript gives a table of tasks, a route that needs only single and double
+precision, and measured run times.
 
 \textbf{Relation to previous work in the journal.} D'Alessio, \emph{Eur.\ J.\
 Phys.}\ \textbf{44} (2023) 015002, treats the double pendulum analytically,
@@ -45,10 +40,11 @@ is complementary. It takes the dynamics as given and studies the reliability of
 the numerical method, which that paper and the earlier pedagogical literature
 use as a tool.
 
-The manuscript is below 4000 words including captions by TeXcount, with six figures and two tables. Code, data
-and two animations are supplied as supplementary material. The work is original,
+The manuscript has 4219 words including headings and captions by TeXcount,
+with 6 figures and 3 tables. A supplementary note, code, data and 2 animations
+are supplied as supplementary material. The work is original,
 has not been published, and is not under consideration elsewhere. Both authors have approved the submission. The authors declare no conflict of interest. The Acknowledgments disclose
-the tools used for manuscript revision and code assistance.
+the tools used for the manuscript and the code.
 
 \closing{Yours faithfully,}
 \end{letter}

@@ -21,8 +21,9 @@
 
 \title{Step size, floating-point precision and the predictability horizon of a
 simulated double pendulum: a student computational project}
-\author{Arjun Pemmasani and Luke Wang\\[4pt]
+\author{Arjun Pemmasani$^{*}$ and Luke Wang\\[4pt]
 \small Harvey Mudd College, Claremont, CA 91711, United States of America\\
+\small $^{*}$Author to whom any correspondence should be addressed.\\
 \small E-mail: \texttt{apemmasani@hmc.edu}}
 \date{}
 
@@ -48,7 +49,7 @@ However, the error of a run measured early predicts its own horizon to within
 which depends on the fitted window (\lamStepHalfB\ to \lamStepHalfA\ over half
 windows), and the long-time Lyapunov exponent is \lamBen. In double precision
 no step that we tried follows the pendulum past about 100 time units, and with
-11 bits a small step stops it altogether. A short version needs only hardware
+11 bits and a small step the computed angles never change. A short version needs only hardware
 arithmetic.
 \end{abstract}
 
@@ -57,8 +58,8 @@ integration, roundoff error, computational physics education
 
 \section{Introduction}
 
-For how long can a simulated double pendulum be believed? Students who write
-the simulation are seldom asked, and watching the energy cannot tell them. If
+For how long can a simulated double pendulum be believed? A small energy
+error does not answer the question. If
 the error grows as $e_0e^{\lambda t}$, then it reaches a tolerance $\epsilon$ at
 $T=\lambda^{-1}\ln(\epsilon/e_0)$, so reducing $e_0$ by a factor $r$ adds only
 $\ln r/\lambda$~\cite{lighthill1986,strogatz2015}. This law takes 2 lines, and
@@ -71,14 +72,14 @@ uniform, so the horizons rise in steps, which the measured growth of a
 perturbation predicts and a straight line does not. Second, the amplitude of
 the roundoff error is not a smooth function of the step and the precision, so
 the best step can be predicted only to within a halving. Third, at low
-precision the pendulum stops.
+precision and a small step the computed angles never change.
 
 Each ingredient is known. For the double pendulum, Shinbrot
 \textit{et al}~\cite{shinbrot1992} measured the divergence of 2 real
 pendulums and compared its rate with a simulation, D'Alessio~\cite{dalessio2023}
 computed the full spectrum of Lyapunov exponents, Calv\~ao and
 Penna~\cite{calvao2015} reviewed the numerical techniques used to study the
-system, and de Oliveira~\cite{oliveira2024} gives a recent teaching account.
+system and noted that RK4 in double precision has a best step, and de Oliveira~\cite{oliveira2024} gives a recent teaching account.
 For other systems, Teixeira \textit{et al}~\cite{teixeira2007} found the
 logarithmic dependence of the reliable time on the step, Li
 \textit{et al}~\cite{li2000,li2001} found that a given precision has a best
@@ -86,7 +87,8 @@ step and a longest reliable time, and Wang and Li~\cite{wang2014} found that
 the reliable time is linear in the number of digits. Kehlet and
 Logg~\cite{kehlet2017} derived the scaling of accumulated roundoff with the
 step, the divergence of 2 computations that round differently has been used
-to detect unreliable simulations~\cite{nepomuceno2018}, and
+to estimate the largest Lyapunov exponent~\cite{mendes2016} and to detect
+unreliable simulations~\cite{nepomuceno2018}, and
 Liao~\cite{liao2009} computed reliable long trajectories in multiple
 precision. The closest precedent is the undergraduate thesis of
 Wild~\cite{wild2019}, who integrated the same pendulum with RK4 at the IEEE
@@ -102,9 +104,9 @@ energy error.
 
 The work began as our final project in Math~165, Numerical Analysis, at Harvey
 Mudd College, where a step 10 times smaller, at 10 times the cost, added only
-5 to 10 seconds of agreement between 2 simulated pendulums. No class has yet
-done the project, and section~\ref{sec:class} says where it fits, what it
-needs and what a short version gives. The supplementary note, which we cite
+5 to 10 seconds of agreement between 2 simulated pendulums.
+Section~\ref{sec:class} says where the project fits, what it needs and what a
+short version gives. The supplementary note, which we cite
 by its sections S1 to S6, holds the details of the checks.
 
 \section{The project}
@@ -153,27 +155,24 @@ most $2^{-p}$. Our program sets $p$ and calls MPFR from Python through
 \texttt{gmpy2}. Here $p$ counts the bits of the significand and not the storage
 width of a format. With $p=24$, 53, 64, and 113 the significand has the width
 of the IEEE single, double, extended, and quadruple formats. With $p=237$ it
-has the width of the 256-bit format, and the rounding unit is $10^{-71}$.
+has the width of the 256-bit format, and the rounding unit is about $10^{-71}$.
 
 We take $h=2^{-k}$, which every precision represents exactly, so changing $p$
-changes only the arithmetic. No binary format represents a decimal step such
-as $10^{-4}$.
+changes only the arithmetic.
 
 \subsection{Measuring error without an exact solution}
 
 The pendulum has no closed-form solution, so we measure the error of a run by
-the distance $d(t)$ between its lower bob and that of a reference run. Both
-bobs lie within 2 of the pivot, so $d\le4$. We record $d$ every $1/16$ time
+the distance $d(t)$ between its lower bob and that of a reference run. We record $d$ every $1/16$ time
 unit. The \emph{horizon} $T$ of a run is the first recorded time at which
 $d\ge\epsilon$, with no interpolation. Our figures show the running maximum
 of $d$, which has the same first crossing. We take $\epsilon=10^{-2}$, which is
 about where 2 superimposed animations can be told apart by eye. This tolerance
-is our choice. It is not an intrinsic predictability time, so we also report
-results for $\epsilon=10^{-6}$, $10^{-4}$ and $10^{-1}$.
+is our choice, so we also report results for $\epsilon=10^{-6}$, $10^{-4}$ and $10^{-1}$.
 
 How far can the reference be trusted? Near the horizons the differences of
-runs at nested steps fall by $2^{\nestedLo}$ to $2^{\nestedHi}$ per halving,
-as an error of order $h^4$ requires. We also integrated the release by a
+runs at nested steps fall by $2^{\nestedLo}$ to $2^{\nestedHi}$ per halving
+for $10\le k\le16$, as an error of order $h^4$ requires. We also integrated the release by a
 different method, an extrapolated midpoint rule of order 32 in 320-bit
 arithmetic~\cite{hairer1993}. Against this second reference every horizon for
 $k\le16$ is unchanged at all 4 thresholds, and those for $k=17$ change by at
@@ -187,9 +186,7 @@ below truncation, so we vary $k$ from 4 to 17 and compare with $k=18$.
 \item[Roundoff only.] With $h=2^{-8}$, $2^{-12}$ or $2^{-16}$, we vary $p$
 from 11 to 128 and compare with the run at $p=237$ and the \emph{same} $h$. Both
 runs apply the same discrete map, so only roundoff drives them apart, and
-the horizon measures agreement with the discrete orbit of that step. Hardware
-arithmetic allows the same comparison between its 2 formats. Multiple
-precision adds the controlled sweep in $p$.
+the horizon measures agreement with the discrete orbit of that step.
 \item[Both.] With $p=24$, 32, 40, 53, and 64, we vary $k$ from 4 to 17 and
 compare with the reference of the first experiment.
 \end{description}
@@ -306,8 +303,8 @@ one rate, \rateBob. However, $G$ depends on the observable, and the norm of
 the state difference lies a median of \bobBelow\ decades above the lower-bob
 separation (section S2).
 
-So the error of the integrator is a perturbation, and it grows as any
-perturbation grows. Hence, $G$ should predict the horizons. We fix the one
+So the error of the integrator grows as any perturbation grows, and $G$
+should predict the horizons. We fix the one
 constant $A$ by the collapse, and the predicted horizon for a step $h$ is the
 first time at which $Ah^4G\ge\epsilon$. It is the grey staircase in
 figure~\ref{fig:hor}(a). With that one fitted constant, for $9\le k\le17$ it
@@ -328,7 +325,8 @@ between the first and last fitted horizons, and it depends on the window and
 on the threshold. If we move either end of the window by 1 or 2 steps, then
 $\lambda$ ranges from \lamStepWinLo\ to \lamStepWinHi. The 2 halves of the
 window give \lamStepHalfA\ and \lamStepHalfB, and the 4 thresholds give
-\lamStepThrLo\ to \lamStepThrHi\ (section S3).
+\lamStepThrLo\ to \lamStepThrHi\ (section S3). Over $9\le k\le16$, where
+$d=aG$ holds, the fit gives \lamStepNine.
 
 \begin{figure}[t]
 \centering
@@ -358,7 +356,7 @@ it follows $G$ to a median of \followMedian\ decades rms (at most \followMax).
 
 Hence, the error of a run measured early predicts when the run will fail. We
 read the amplitude of each run over the 5 time units after its error first
-reaches $10^{-6}$. For all \ownRuns\ runs at the 3 steps whose horizons lie
+reaches $10^{-6}$, and not before $t=\slowStart$. For all \ownRuns\ runs at the 3 steps whose horizons lie
 beyond $t=\slowStart$, the horizon predicted from that amplitude is within
 \ownMax\ time units of the measured one. The prediction is made a median of
 \leadMedian\ time units ahead, and up to \leadMax.
@@ -374,7 +372,8 @@ the same discrete map, so only roundoff is seen.}
 
 Can the amplitude be predicted from $p$ and $h$? Only roughly. We fitted
 its logarithm to a linear function of $p$ and $k$, with slope $-\log_{10}2$ in
-$p$, over the 3 steps and the 9 precisions from 24 to 80 bits. This gives
+$p$, over the \gammaRuns\ runs at the 3 steps with $24\le p\le80$ whose
+horizons lie beyond $t=\slowStart$. This gives
 $\gamma=\gammaFit$, the random-walk value. However, the amplitudes scatter
 about the fit by \gammaScatter\ decades, a factor of about \gammaFactor. If we
 estimate $\gamma$ from 2 steps at one precision, then it ranges from
@@ -465,9 +464,11 @@ $\epsilon$. These predictions are the lines in figure~\ref{fig:turn}. At all 5
 precisions the predicted best step is within one halving of the measured one.
 For the longest horizon the prediction is within \heldTmaxLo\ to \heldTmaxHi\
 time units of the measurement. Over the 14 steps its rms error is
-\heldRmsLo\ to \heldRmsHi, and its largest miss is \heldMax. These residuals are the scatter of the roundoff
-amplitude found in section~\ref{sec:prec}, and they set the limit of the
-model. Adding the 2 amplitudes in quadrature moves a prediction by at most
+\heldRmsLo\ to \heldRmsHi, and its largest miss is \heldMax. For $k\ge9$
+these residuals are the scatter of the roundoff amplitude found in
+section~\ref{sec:prec}, which sets the limit of the model. For $k\le8$ they
+are the truncation misses of the first experiment, the same at every
+precision. Adding the 2 amplitudes in quadrature moves a prediction by at most
 \quadDiff\ time units, so the data cannot separate the 2 forms.
 
 Table~\ref{tab:best} lists the best step and longest horizon among the sampled
@@ -476,7 +477,11 @@ precision the longest horizon is \TBestDouble\ time units
 (\TBestDoubleSec~s for 1~m rods), at $h=2^{-\kBestDouble}$. Reducing the step to
 $2^{-17}$ costs \kRatio\ times as much and gives \TdoubleFine. In single
 precision the best horizon is \TBestSingle, at $h=2^{-\kBestSingle}$, and by
-$h=2^{-17}$ it has fallen to \TsingleFine.
+$h=2^{-17}$ it has fallen to \TsingleFine. From $p=24$ to 64 the longest
+horizon rises by $\TmaxSlope\pm\TmaxSlopeSE$ time units per bit and the best
+$k$ by $\kBestSlope\pm\kBestSlopeSE$ per bit, and section~\ref{sec:model}
+predicts \TmaxSlopePred\ and \kBestSlopePred\ from the fitted $\lambda$ and
+$\gamma$.
 
 \begin{figure}[t]
 \centering
@@ -571,9 +576,8 @@ follows the pendulum to $t\approx100$ (table~\ref{tab:best}), so it is the
 reference for single precision at every step and for double precision at
 $k\le9$. Table~\ref{tab:tasks} lists the tasks, what each one tests, and what
 the script \texttt{classroom.py} in the supplementary material gives in about
-\classMinutes\ minutes on a laptop. Each task starts from the two-line law of
-the introduction. Most of the tests fail, and the student finds what replaces
-the law.
+\classMinutes\ minutes on a laptop. Most of the tests fail, and the student finds what replaces the two-line law
+of the introduction.
 
 \begin{table}[t]
 \centering
@@ -595,7 +599,8 @@ of the pair & assumptions 1 and 2 with the measured $G$ & holds to
 steps\\
 5a. Find the best step in single precision & assumption 3 & fails, $T$ is
 flat between \classFlatLo\ and \classFlatHi\ for $5\le k\le11$\\
-5b. Predict $T$ from the error when it first reaches $10^{-6}$ & the roundoff
+5b. Predict $T$ from the error when it first reaches $10^{-6}$, and not
+before $t=30$ & the roundoff
 of a run is one perturbation & holds to \classEarlyMiss\\
 5c. Replace the single-precision sine and cosine by correctly rounded ones &
 the horizon depends on the last bit of 2 functions & best $T$ moves from
@@ -614,12 +619,10 @@ the single-precision sine and cosine of NumPy are not correctly rounded, and
 on this orbit they differ from the correctly rounded value in about
 \classMismatch\% of calls. With these 2 functions computed in double precision
 and then rounded, the single-precision run equals the 24-bit run of
-table~\ref{tab:best} bit for bit. For the full project, replace the number
+table~\ref{tab:best} bit for bit at every recorded time and all 14 steps
+(\texttt{single\_check.py}). For the full project, replace the number
 type by a multiple-precision one and add the precision sweep and the stall.
-The 135 runs of the 3 experiments take about 3 hours on one core. As an
-extension, students can rewrite the right-hand side with the operations in a
-different order and compare the roundoff-limited horizons
-(table~\ref{tab:best}).
+The 135 runs of the 3 experiments take about 3 hours on one core.
 
 \section{Conclusion}
 
@@ -631,7 +634,7 @@ units. For roundoff it follows $2^{-p}h^{-\gamma}$ to within a factor of about
 horizon to within \heldTmaxHi\ time units, and at 11 bits the model fails. A
 straight-line fit gives $\lambda=\lamStep$, a finite-window rate that ranges
 from \lamStepHalfB\ to \lamStepHalfA\ over half windows and lies \lamExcessLo\
-to \lamExcessHi\ per cent above the long-time exponent \lamBen. Students who
+to \lamExcessHi\% above the long-time exponent \lamBen. Students who
 complete the project see that the system responds to truncation and roundoff
 as it responds to any other perturbation, and they learn to ask for how long
 any simulation is accurate.

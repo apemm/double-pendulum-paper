@@ -19,7 +19,7 @@ precision at steps down to 2**-9.
 
 Usage:  python classroom.py [--full]
 Writes data/classroom.json and figures/classroom.pdf (and .png).
-About one minute, or five minutes with --full.
+A few minutes, or about 15 minutes with --full.
 In the first panel the circles are measured and the crosses are predicted.
 """
 
