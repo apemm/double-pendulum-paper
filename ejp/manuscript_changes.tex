@@ -1,7 +1,7 @@
 % European Journal of Physics -- Paper (Mechanics), students' computational project
 %DIF LATEXDIFF DIFFERENCE FILE
-%DIF DEL C:/Users/arjun/AppData/Local/Temp/claude/s/964038799157/scratchpad/ms_old.tex   Fri Dec 11 12:59:26 2026
-%DIF ADD manuscript.tex                                                                  Fri Dec 11 13:19:20 2026
+%DIF DEL C:/Users/arjun/AppData/Local/Temp/claude/s/964038799157/scratchpad/ms_old.tex   Fri Dec 11 18:16:46 2026
+%DIF ADD manuscript.tex                                                                  Fri Dec 11 18:16:38 2026
 %
 % Build:  pdflatex manuscript && bibtex manuscript && pdflatex manuscript && pdflatex manuscript
 %
@@ -20,6 +20,10 @@
 \usepackage{setspace}
 \usepackage[numbers,sort&compress]{natbib}
 \usepackage[hidelinks]{hyperref}
+%DIF 17a18-19
+\usepackage{lineno} %DIF > 
+\linenumbers %DIF > 
+%DIF -------
 \graphicspath{{../figures/}}
 \input{../numbers.tex}
 \input{numbers_submitted.tex}
@@ -80,7 +84,7 @@ simulated double pendulum: a student computational project}
 
 %DIF END PREAMBLE EXTENSION ADDED BY LATEXDIFF
 
-\begin{document}
+\begin{document}\sloppy
 \maketitle
 
 \begin{abstract}
@@ -1070,10 +1074,11 @@ over the interval studied.
 \DIFdelend \section*{Acknowledgments}
 \DIFdelbegin \DIFdel{This work began as a final project in Math~165, Numerical Analysis, at Harvey
 Mudd College. }\DIFdelend Claude Code (Claude Opus 5\DIFdelbegin \DIFdel{and }\DIFdelend \DIFaddbegin \DIFadd{, }\DIFaddend Claude Fable 5.1 \DIFaddbegin \DIFadd{and Claude Fable 5.2}\DIFaddend ) was used to
-revise \DIFaddbegin \DIFadd{and proofread }\DIFaddend manuscript prose and assist with computational code and
-LaTeX editing. OpenAI Codex (GPT-6) assisted with further revisions and LaTeX
-checks. The
-authors take responsibility for the content and results.
+revise \DIFdelbegin \DIFdel{manuscript prose and assist with computational code and }\DIFdelend \DIFaddbegin \DIFadd{and proofread manuscript prose, to revise the computational code that
+the authors had written, and to assist with }\DIFaddend LaTeX editing. OpenAI Codex (GPT-6)
+assisted with further revisions and LaTeX checks. The authors \DIFaddbegin \DIFadd{verified all of
+the output of these tools, reran every computation, and }\DIFaddend take responsibility
+for the content and results.
 
 \section*{Data availability statement}
 \DIFdelbegin \DIFdel{The }\DIFdelend \DIFaddbegin \DIFadd{A supplementary note (sections S1 to S6), the }\DIFaddend code that produced every result

@@ -11,7 +11,7 @@ fall 2025.
 Target: European Journal of Physics, Paper (Mechanics).
 
 - ejp/manuscript.tex and .pdf: the manuscript, 16 pages, 6 figures and 3 tables. TeXcount gives
-  4219 words including headings and captions, not counting references.
+  4239 words including headings and captions, not counting references.
 - ejp/supplement.tex and .pdf: a supplementary note of 6 pages (sections S1 to S6) with the
   details of the checks that the manuscript cites.
 - ejp/cover_letter.tex and .pdf: the cover letter.
