@@ -13,38 +13,41 @@ project'' for consideration as a Paper in the Mechanics section of
 \emph{European Journal of Physics}.
 
 For how long does a fixed-step simulation of a double pendulum follow the true
-motion? In the project the floating-point precision is a parameter of the
-program, so the step and the precision vary independently and the errors of
-truncation and of roundoff are measured separately. Students test the usual
-law of exponential error growth and find where it holds and where it fails.
-The project began in our undergraduate numerical analysis course and fits the
-journal's interest in original students' computational physics projects.
+motion? In our project the floating-point precision is a parameter of the
+program, so the step and the precision vary independently and we measure the
+errors of truncation and of roundoff separately. Students start from the usual
+law of exponential error growth, test the assumptions behind it, and find where
+it holds and where it fails. We began the project in our undergraduate
+numerical analysis course, and it fits the journal's interest in original
+students' computational physics projects.
 
-\textbf{Intended level.} Advanced undergraduate, in physics or applied
-mathematics. The reader needs the fourth-order Runge--Kutta method, the idea of a
-floating-point number, and the definition of a Lyapunov exponent.
+\textbf{Intended level.} We wrote for advanced undergraduates in physics or
+applied mathematics who know the fourth-order Runge--Kutta method, the idea of
+a floating-point number, and the definition of a Lyapunov exponent.
 
 \textbf{Usefulness to physics education.} Students measure the growth of a
-perturbation and use it to predict when a run fails. They learn that the slope
+perturbation and use it to predict when a run fails. They find that the slope
 of the horizon against the step is a growth rate over a finite window, which
-here lies above the Lyapunov exponent, why a smaller step can shorten the
-horizon, and why a small energy error does not certify a trajectory. The
-project has been carried out by its 2 authors and not yet by a class. The
-manuscript gives a table of tasks, a route that needs only single and double
-precision, and measured run times.
+here lies above the Lyapunov exponent. They also see why a smaller step can
+shorten the horizon, and why a small energy error does not certify a
+trajectory. Only the 2 authors have carried out the project so far, and no
+class has done it, so the manuscript says this and gives a table of tasks, a
+route that needs only single and double precision, and measured run times.
 
 \textbf{Relation to previous work in the journal.} D'Alessio, \emph{Eur.\ J.\
 Phys.}\ \textbf{44} (2023) 015002, treats the double pendulum analytically,
-numerically and experimentally and computes its Lyapunov spectrum. Our manuscript
-is complementary. It takes the dynamics as given and studies the reliability of
-the numerical method, which that paper and the earlier pedagogical literature
-use as a tool.
+numerically and experimentally and computes its Lyapunov spectrum. That paper
+and the earlier pedagogical literature use the numerical method as a tool. We
+take the dynamics as given and ask how far the method can be trusted, so the 2
+papers complement each other.
 
-The manuscript has 4239 words including headings and captions by TeXcount,
-with 6 figures and 3 tables. A supplementary note, code, data and 2 animations
-are supplied as supplementary material. The work is original,
-has not been published, and is not under consideration elsewhere. Both authors have approved the submission. The authors declare no conflict of interest. The Acknowledgments disclose
-the tools used for the manuscript and the code.
+By TeXcount the manuscript has 4264 words including headings and captions,
+and it has 6 figures and 3 tables. We supply a supplementary note, the code,
+the data and 2 animations as supplementary material. The work is original, has
+not been published, and is not under consideration elsewhere. Both authors
+have approved the submission and declare no conflict of interest. Section 2.2
+and the Acknowledgments disclose the AI tools that we used for the manuscript
+and the code, and how we checked their output.
 
 \closing{Yours faithfully,}
 \end{letter}

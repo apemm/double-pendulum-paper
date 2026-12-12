@@ -154,7 +154,9 @@ integer of $p$ bits~\cite{ieee754,goldberg1991}. We call $2^{-p}$ the rounding u
 rounds the result of each operation to the nearest such number, with a tie
 going to the even significand, so one operation has a relative error of at
 most $2^{-p}$. Our program sets $p$ and calls MPFR from Python through
-\texttt{gmpy2}. Here $p$ counts the bits of the significand and not the storage
+\texttt{gmpy2}. We wrote the programs and later revised them with the AI tools
+named in the Acknowledgments, and we reran every computation with the final
+code. Here $p$ counts the bits of the significand and not the storage
 width of a format. With $p=24$, 53, 64, and 113 the significand has the width
 of the IEEE single, double, extended, and quadruple formats. With $p=237$ it
 has the width of the 256-bit format, and the rounding unit is about $10^{-71}$.
