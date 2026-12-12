@@ -1,7 +1,7 @@
 % European Journal of Physics -- Paper (Mechanics), students' computational project
 %DIF LATEXDIFF DIFFERENCE FILE
 %DIF DEL C:/Users/arjun/AppData/Local/Temp/claude/s/964038799157/scratchpad/ms_old.tex   Fri Dec 11 18:16:46 2026
-%DIF ADD manuscript.tex                                                                  Fri Dec 11 18:16:38 2026
+%DIF ADD manuscript.tex                                                                  Fri Dec 11 18:20:33 2026
 %
 % Build:  pdflatex manuscript && bibtex manuscript && pdflatex manuscript && pdflatex manuscript
 %
@@ -344,11 +344,14 @@ integer of $p$ bits~\mbox{%DIFAUXCMD
 operation correctly to a significand of $p$ bits, where $p$ is set by the
 program. Our first version used Julia's }\texttt{\DIFdel{BigFloat}} %DIFAUXCMD
 \DIFdel{type and the present
-version uses Python with }\DIFdelend \DIFaddbegin \DIFadd{rounds the result of each operation to the nearest such number, with a tie
-going to the even significand, so one operation has a relative error of at
+version uses Python with }\texttt{\DIFdel{gmpy2}}%DIFAUXCMD
+\DIFdelend \DIFaddbegin \DIFadd{rounds the result of each operation to the nearest such number, with a tie
+going to the even significand}\DIFaddend , \DIFdelbegin \DIFdel{and both are thin wrappers around MPFR. }\DIFdelend \DIFaddbegin \DIFadd{so one operation has a relative error of at
 most $2^{-p}$. Our program sets $p$ and calls MPFR from Python through
-}\DIFaddend \texttt{gmpy2}\DIFdelbegin \DIFdel{, and both are thin wrappers around MPFR}\DIFdelend \DIFaddbegin \DIFadd{. Here $p$ counts the bits of the significand and not the storage
-width of a format}\DIFaddend . With $p=24$, 53, 64, and 113 the significand has the width
+}\texttt{\DIFadd{gmpy2}}\DIFadd{. We wrote the programs and later revised them with the AI tools
+named in the Acknowledgments, and we reran every computation with the final
+code. Here $p$ counts the bits of the significand and not the storage
+width of a format. }\DIFaddend With $p=24$, 53, 64, and 113 the significand has the width
 of the IEEE single, double, extended, and quadruple formats\DIFdelbegin \DIFdel{~\mbox{%DIFAUXCMD
 \cite{ieee754,goldberg1991}}\hskip0pt%DIFAUXCMD
 }\DIFdelend . With $p=237$ \DIFdelbegin \DIFdel{, }\DIFdelend \DIFaddbegin \DIFadd{it
