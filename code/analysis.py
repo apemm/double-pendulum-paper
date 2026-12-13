@@ -505,6 +505,8 @@ def check_numbers(S, CH):
         "refErrLate": sci(R["ref18_error_at_148"]),
         "refAgree": "10^{" + f"{R['gbs_agreement_log10_max_to_160']:.0f}" + "}",
         "fracSixteen": f"{100 * R['fraction_of_true_error']['16']['max_dev']:.1f}",
+        "fracSeventeen": f"{100 * R['fraction_of_true_error']['17']['max_dev']:.1f}",
+        "mixedChange": f"{R['mixed_max_change']:g}",
         "nestedLo": f"{N['median_lo']:.2f}", "nestedHi": f"{N['median_hi']:.2f}",
         "nestedMin": f"{N['min']:.2f}", "nestedMax": f"{N['max']:.2f}",
         "nestedCos": f"{N['min_abs_cos']:.3f}",

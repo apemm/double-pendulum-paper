@@ -48,7 +48,15 @@ extrapolated to zero substep in powers of the substep squared, which gives
 order 32. The arithmetic has 320 bits. A second run with $H=2^{-7}$ agrees
 with the first to $\refAgree$ up to $t=160$. Against this second reference
 every horizon for $k\le16$ is unchanged at all 4 thresholds, and those for
-$k=17$ change by at most \refChange. By the same comparison the RK4 reference
+$k=17$ change by at most \refChange. The 70 runs of the third experiment are
+read against the same RK4 reference. Against the second reference their
+horizons at $\epsilon=10^{-2}$ are all unchanged (the largest change is
+\mixedChange), so every entry of table 2 stands. Under fourth-order scaling the error of the reference is
+$2^{-8}=0.39\%$ of the error of the run with $k=16$ and $2^{-4}=6.25\%$ of
+that with $k=17$. We measured this. While a run is below the threshold, its
+distance from the RK4 reference and its distance from the second reference
+differ by at most \fracSixteen\% for $k=16$ and \fracSeventeen\% for $k=17$.
+By the same comparison the RK4 reference
 with $k=18$ reaches $d=10^{-2}$ only at $t=\refHorizon$. Its error is
 $\refErrLate$ at $t=148$, the latest horizon that we read against it at
 $\epsilon=10^{-2}$. These numbers are in \texttt{data/checks.json} under
@@ -229,6 +237,23 @@ be nearer \costFactorFT\ per unit time, \costTotalFT\ in total and
 1~m rods. The horizon of the explicit midpoint rule rises by
 $\slopeMid\pm\slopeMidSE$ time units per halving, which with 2 in place of 4
 in equation (6) gives $\lambda=\lamMid\pm\lamMidSE$.
+
+The results were made with Python 3.14.3, \texttt{gmpy2} 2.3.1 (MPFR 4.2.2,
+GMP 6.3.0), NumPy \classNumpy\ and Matplotlib 3.10.8. The short route is run
+from the \texttt{code} folder by
+\begin{center}
+\texttt{python classroom.py --full}
+\end{center}
+which needs only NumPy and Matplotlib. It writes its numbers to
+\texttt{data/classroom.json} and its plots to \texttt{figures/classroom.pdf}.
+The \texttt{README} file lists the command
+for every other result. The raw trajectories of the 3 experiments take 53~MB
+and are not included. The \texttt{data} folder is the reduced data set. It
+holds the error curves, horizons and fits (4.5~MB). From it
+\begin{center}
+\texttt{python analysis.py --refit}
+\end{center}
+remakes every number of the paper without a new run.
 
 \begin{figure}[ht]
 \centering
