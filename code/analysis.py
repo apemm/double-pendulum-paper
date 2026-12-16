@@ -292,6 +292,7 @@ def write_numbers(S):
         b = best[p]
         rows.append(f"{names[p]} & $2^{{-{b['k']}}}$ & {b['T']:.0f} & {b['T'] * sec:.0f} \\\\")
     Tdbl = best["53"]["T"]
+    lamFT = F["step"]["lambda"]
     m = {
         "secPerUnit": f"{sec:.3f}",
         "lamBen": f"{lam:.3f}",
@@ -349,8 +350,8 @@ def write_numbers(S):
         "costFactor": f"{float(f'{np.exp(lam * Tdbl / 4):.3g}'):.0f}",
         "extraBits": f"{lam * Tdbl * (4 + gfit) / (4 * LN2):.0f}",
         "costTotal": f"{float(f'{2 * np.exp(lam * Tdbl / 4):.3g}'):.0f}",
-        "costTotalFT": f"{float(f'{2 * np.exp(F['step']['lambda'] * Tdbl / 4):.2g}'):.0f}",
-        "costFactorFT": f"{float(f'{np.exp(F['step']['lambda'] * Tdbl / 4):.2g}'):.0f}",
+        "costTotalFT": f"{float(f'{2 * np.exp(lamFT * Tdbl / 4):.2g}'):.0f}",
+        "costFactorFT": f"{float(f'{np.exp(lamFT * Tdbl / 4):.2g}'):.0f}",
         "extraBitsFT": f"{F['step']['lambda'] * Tdbl * (4 + gfit) / (4 * LN2):.0f}",
         "decadeSIFT": f"{4 * np.log(10) / (F['step']['lambda'] / sec):.0f}",
         "lamSI": f"{lam / sec:.2f}",
