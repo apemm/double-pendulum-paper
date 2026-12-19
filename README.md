@@ -11,7 +11,7 @@ fall 2025.
 Target: European Journal of Physics, Paper (Mechanics).
 
 - ejp/manuscript.tex and .pdf: the manuscript, 17 pages, 6 figures and 3 tables. TeXcount gives
-  4678 words including headings and captions, not counting references.
+  4698 words including headings and captions, not counting references.
 - ejp/supplement.tex and .pdf: a supplementary note of 7 pages (sections S1 to S6) with the
   details of the checks that the manuscript cites.
 - ejp/cover_letter.tex and .pdf: the cover letter.
@@ -31,8 +31,9 @@ first time its lower bob is 0.01 rod lengths from a reference.
   2^-17 change by at most 0.125. Differences of nested steps fall by 2^3.93 to 2^4.00 per halving
   near the horizons.
 - A straight-line fit of horizon against log2 h gives lambda = 0.35 +/- 0.02, and against the
-  number of bits 0.35 +/- 0.01. These are secants of ln G between the first and last fitted
-  horizon. Moving either end of the window by 1 or 2 steps gives 0.33 to 0.39, half windows
+  number of bits 0.35 +/- 0.01. These are rates over
+  the fitted window, close to the secant of ln G between the first and last fitted horizon
+  (0.33 for the step sweep). Moving either end of the window by 1 or 2 steps gives 0.33 to 0.39, half windows
   give 0.43 and 0.27, the 4 thresholds give 0.35 to 0.40 (steps) and 0.32
   to 0.35 (bits), and adding the 96-bit run gives 0.30 +/- 0.02. The long-time exponent from the
   two-trajectory method is 0.299, and it is converged in step, separation and averaging time to

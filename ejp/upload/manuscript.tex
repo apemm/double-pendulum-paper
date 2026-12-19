@@ -332,9 +332,10 @@ $\slopeStep\pm\slopeStepSE$ time units per halving, so
 equation~(\ref{eq:Tk}) gives $\lambda=\lamStep\pm\lamStepSE$, with the
 standard error of the one fit. What does the slope measure? If $d=aG$, then 2
 amplitudes $a_1>a_2$ reach the threshold at times $T_1<T_2$ with
-$\ln G(T_2)-\ln G(T_1)=\ln(a_1/a_2)$. So the slope is a secant of $\ln G$
-between the first and last fitted horizons, and it depends on the window and
-on the threshold. If we move either end of the window by 1 or 2 steps, then
+$\ln G(T_2)-\ln G(T_1)=\ln(a_1/a_2)$. So 2 horizons give a secant of $\ln G$
+between them. A line fitted to several horizons can give a different rate
+(\lamStep\ here, against \netStepWin\ for the secant between the first and
+last), and both depend on the window and on the threshold. If we move either end of the window by 1 or 2 steps, then
 $\lambda$ ranges from \lamStepWinLo\ to \lamStepWinHi. The 2 halves of the
 window give \lamStepHalfA\ and \lamStepHalfB, and the 4 thresholds give
 \lamStepThrLo\ to \lamStepThrHi\ (section S3). Over $9\le k\le16$, where
@@ -403,7 +404,7 @@ average over many.
 
 The horizons at $h=2^{-12}$ have slope $\slopePrec\pm\slopePrecSE$ time units
 per bit over $24\le p\le80$, so equation~(\ref{eq:Tp}) gives
-$\lambda=\lamPrec\pm\lamPrecSE$. Again this is a secant. Over the 3 steps and
+$\lambda=\lamPrec\pm\lamPrecSE$. Again this is a rate over the fitted window. Over the 3 steps and
 the 4 thresholds $\lambda$ ranges from \lamPrecThrLo\ to \lamPrecThrHi, and
 with $p=96$ added the fit gives $\lamPrecLong\pm\lamPrecLongSE$ (section S3).
 
