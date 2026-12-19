@@ -6,7 +6,7 @@
 \usepackage{graphicx}
 \usepackage{booktabs}
 \usepackage[numbers,sort&compress]{natbib}
-\usepackage{hyperref}
+\usepackage[hidelinks]{hyperref}
 \graphicspath{{../figures/}}
 \input{../numbers.tex}
 \renewcommand{\thesection}{S\arabic{section}}
@@ -25,8 +25,8 @@ project''}
 \noindent This note holds the checks that the paper cites as sections S1 to
 S6. Equations (1) to (7), sections 2 to 5, figures 1 to 6 and tables 1 to 3
 are those of the paper, and the notation is the same. Time is in units of
-$\sqrt{l/g}$ and length in units of $l$. Each number is produced by the script
-named with it, in the \texttt{code} folder of the supplementary material.
+$\sqrt{l/g}$ and length in units of $l$. The scripts named here
+are in the \texttt{code} folder of the supplementary material.
 
 \section{The reference solution}
 
@@ -35,19 +35,20 @@ fixed time as $\bm r_h=\bm r+\bm C(t)h^4+O(h^5)$. Then
 $\bm r_h-\bm r_{h/2}\approx\tfrac{15}{16}\bm C h^4$. So the difference of 2
 runs at nested steps is $\tfrac{15}{16}$ of the error of the coarser one, and
 these differences should fall by $2^4$ per halving and keep their direction.
-They do. Write $\delta_k$ for the distance between the lower bobs of the runs
-with steps $2^{-k}$ and $2^{-k-1}$. Over the 20 time units before each
-horizon, for $10\le k\le16$, the median of $\log_2(\delta_k/\delta_{k+1})$
-lies between \nestedLo\ and \nestedHi, and successive vector differences are
-parallel to within a cosine of \nestedCos.
+They do. Write $\delta_k$ for the error of the run with step $2^{-k}$, read
+against the second reference described below. Over the 20 time units before
+each horizon, for $10\le k\le16$, the median of
+$\log_2(\delta_k/\delta_{k+1})$ lies between \nestedLo\ and \nestedHi, and
+successive vector differences of runs at nested steps are parallel to within
+a cosine of \nestedCos.
 
 We also checked the reference by a different method. We integrated the same
 release with an extrapolated midpoint rule~\cite{hairer1993}
 (\texttt{gbs.py}). One step of length $H=2^{-6}$ is made by the modified
 midpoint rule with $2,4,\dots,32$ substeps, and the 16 results are
 extrapolated to zero substep in powers of the substep squared, which gives
-order 32. The arithmetic has 320 bits. A second run with $H=2^{-7}$ agrees
-with the first to $\refAgree$ up to $t=160$. Against this second reference
+order 32. The arithmetic has 320 bits. A run with $H=2^{-7}$ agrees
+with it to $\refAgree$ up to $t=160$. Against this second reference
 every horizon for $k\le16$ is unchanged at all 4 thresholds, and those for
 $k=17$ change by at most \refChange. The 70 runs of the third experiment are
 read against the same RK4 reference. Against the second reference their
@@ -69,16 +70,17 @@ Does the growth $G$ depend on how it is measured? It hardly depends on the
 direction of the perturbation. Perturbations of $\theta_1$, of $\theta_2$, of
 $\omega_2$, of both angles with opposite signs, and of all 4 variables grow at
 one rate, which is \rateBob\ by least squares for $30<t<160$. Each perturbation
-has size $2^{-170}$, and both members of each pair are integrated with the
+is of order $2^{-170}$, and both members of each pair are integrated with the
 extrapolation method of section S1. With opposite signs the perturbation does
 not move the lower bob at first order at the release, and by $t=1$ its
-separation is within \antiCatch\ decades of the others. Only a perturbation of
+separation is within \antiCatch\ decades of those of the perturbations of one
+variable. Only a perturbation of
 $\omega_1$ alone does not grow, since the vector field at the release is
 $(0,0,-1,0)$ and such a perturbation is a shift in time.
 
 However, $G$ does depend on the observable. The Euclidean norm of the state
-difference grows at the same rate (\rateState), and the lower-bob separation
-lies a median of \bobBelow\ decades below it, with dips of up to \bobDip\
+difference grows at the same rate (\rateState). For the perturbation of
+$\theta_1$ the lower-bob separation lies a median of \bobBelow\ decades below it, with dips of up to \bobDip\
 decades. With the state norm as $G$, the largest miss of the predicted
 horizons for $k\ge9$ is \predMaxState\ time units, against \predMax\ with the
 lower-bob separation. So $G$ must be measured with the observable that defines
@@ -120,9 +122,28 @@ $h=2^{-12}$ the fitted span is one where $G$ grows at \netPrecWin, and the
 scatter of the roundoff amplitudes adds to the slope. Over the 3 steps and the
 4 thresholds $\lambda$ ranges from \lamPrecThrLo\ to \lamPrecThrHi. If we add
 $p=96$ at $h=2^{-12}$, whose horizon of 219 follows a long plateau of $G$,
-then the fit gives $\lamPrecLong\pm\lamPrecLongSE$. Estimates of $\gamma$ from
+then the fit gives $\lamPrecLong\pm\lamPrecLongSE$.
+Table~\ref{tab:pwin} gives the rate for other windows in $p$ at each step, and
+it ranges from \precWinLo\ to \precWinHi. The windows with $p_{\max}=80$ and
+96 include horizons beyond $t=160$. Estimates of $\gamma$ from
 2 steps at one precision range from \gammaTwoLo\ to \gammaTwoHi, so 2 steps do
 not determine it.
+
+\begin{table}[h]
+\centering
+\caption{Rate $\lambda$ from a straight-line fit of the horizon against $p$ at
+fixed step $h$, at $\epsilon=10^{-2}$, for windows $p_{\min}\le p\le
+p_{\max}$.}
+\label{tab:pwin}
+\begin{tabular}{cccccc}
+\toprule
+ & & \multicolumn{4}{c}{$p_{\max}$}\\
+$h$ & $p_{\min}$ & 53 & 64 & 80 & 96\\
+\midrule
+\precWindowRows
+\bottomrule
+\end{tabular}
+\end{table}
 
 \section{The stall at 11 bits, by hand}
 
@@ -187,7 +208,7 @@ against the averaging time.}
 
 \section{The short route: plots, timings and cost}
 
-Figure~\ref{fig:class} is the output of \texttt{classroom.py --full}, which
+Figure~\ref{fig:class} is the output of \texttt{classroom.py -{}-full}, which
 does tasks 2 to 5 of table 3, the energy check and the control. The tasks in
 full are these.
 \begin{enumerate}
@@ -227,8 +248,8 @@ In Python one RK4 step takes about 2~$\mu$s in double precision and 9~$\mu$s
 with the single-precision type of NumPy, so the script takes about
 \classMinutes\ minutes on a laptop. With \texttt{gmpy2}, one step takes about
 15~$\mu$s at 53 bits and 29~$\mu$s at 237 bits on one core. Hence, a 160-unit
-run at $h=2^{-17}$ takes 5 to 10 minutes, and the 135 runs of the 3
-experiments take about 3 hours in all.
+run at $h=2^{-17}$ takes 5 to 10 minutes, and the 135 runs of the full
+project take about 3 hours in all.
 
 The cost of doubling the double-precision horizon (section 5.1) uses the
 long-time exponent \lamBen\ and $\gamma=\gammaFit$, since it extrapolates
@@ -243,7 +264,7 @@ The results were made with Python 3.14.3, \texttt{gmpy2} 2.3.1 (MPFR 4.2.2,
 GMP 6.3.0), NumPy \classNumpy\ and Matplotlib 3.10.8. The short route is run
 from the \texttt{code} folder by
 \begin{center}
-\texttt{python classroom.py --full}
+\texttt{python classroom.py -{}-full}
 \end{center}
 which needs only NumPy and Matplotlib. It writes its numbers to
 \texttt{data/classroom.json} and its plots to \texttt{figures/classroom.pdf}.
@@ -252,7 +273,7 @@ for every other result. The raw trajectories of the 3 experiments take 53~MB
 and are not included. The \texttt{data} folder is the reduced data set. It
 holds the error curves, horizons and fits (4.5~MB). From it
 \begin{center}
-\texttt{python analysis.py --refit}
+\texttt{python analysis.py -{}-refit}
 \end{center}
 remakes every number of the paper without a new run.
 

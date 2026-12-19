@@ -433,6 +433,26 @@ def window_numbers(S):
     mid = O["midpoint"]
     sh = json.loads((ROOT / "data" / "shadow_check.json").read_text())
 
+    # the fall of the horizon from h = 2**-8 to 2**-16 at the shared precisions,
+    # against the fall that the fitted gamma predicts (equation 7)
+    P8, P16 = S["precision_sweep"]["8"], S["precision_sweep"]["16"]
+    T8 = np.array(P8["horizon"]["0.01"], float)
+    T16 = np.array(P16["horizon"]["0.01"], float)
+    pp = np.array(P8["p"])
+    sh_m = (pp >= 24) & (pp <= 80)
+    shift = T8[sh_m] - T16[sh_m]
+    shift_pred = g * 8 * LN2 / F["precision"]["lambda"]
+
+    # precision windows: lambda from the horizons with p_min <= p <= p_max
+    def prec_lam(key, a, b):
+        d = S["precision_sweep"][key]
+        q = np.array(d["p"], float)
+        Tq = np.array(d["horizon"]["0.01"], float)
+        mq = (q >= a) & (q <= b) & np.isfinite(Tq)
+        return LN2 / linfit(q[mq], Tq[mq])[0]
+    prec_win = {(key, a, b): prec_lam(key, a, b)
+                for key in ("8", "12", "16") for a in (24, 28, 32) for b in (53, 64, 80, 96)}
+
     def block_se(r):
         r = np.array(r)
         tot = r * np.arange(1, len(r) + 1)
@@ -461,6 +481,13 @@ def window_numbers(S):
                 f"{4 * LN2 / linfit(k[(k >= a) & (k <= b)], Tk[(k >= a) & (k <= b)])[0]:.2f}"
                 for b in range(13, 18)) + r" \\"
             for a in range(5, 11)),
+        "shiftPred": f"{shift_pred:.1f}", "shiftMean": f"{shift.mean():.1f}",
+        "shiftLo": f"{shift.min():.1f}", "shiftHi": f"{shift.max():.1f}",
+        "shiftRuns": f"{int(sh_m.sum())}",
+        "precWinLo": f"{min(prec_win.values()):.2f}", "precWinHi": f"{max(prec_win.values()):.2f}",
+        "precWindowRows": NL.join(
+            f"$2^{{-{key}}}$ & {a} & " + " & ".join(f"{prec_win[(key, a, b)]:.2f}" for b in (53, 64, 80, 96)) + r" \\"
+            for key in ("8", "12", "16") for a in (24, 28, 32)),
         "lamStepHalfA": f"{half['A'][0]:.2f}", "lamStepHalfB": f"{half['B'][0]:.2f}",
         "netHalfA": f"{half['A'][1]:.2f}", "netHalfB": f"{half['B'][1]:.2f}",
         "reorderMaxDiff": f"{max(R[str(p)]['max_abs_diff'] for p in ps):.0f}",
@@ -504,7 +531,7 @@ def check_numbers(S, CH):
         "refChange": f"{max(abs(v) for v in R['change_k17'].values()):.3f}",
         "refHorizon": f"{R['ref18_horizon']:.0f}",
         "refErrLate": sci(R["ref18_error_at_148"]),
-        "refAgree": "10^{" + f"{R['gbs_agreement_log10_max_to_160']:.0f}" + "}",
+        "refAgree": sci(10 ** R["gbs_agreement_log10_max_to_160"]),
         "fracSixteen": f"{100 * R['fraction_of_true_error']['16']['max_dev']:.1f}",
         "fracSeventeen": f"{100 * R['fraction_of_true_error']['17']['max_dev']:.1f}",
         "mixedChange": f"{R['mixed_max_change']:g}",

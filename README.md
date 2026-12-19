@@ -11,8 +11,8 @@ fall 2025.
 Target: European Journal of Physics, Paper (Mechanics).
 
 - ejp/manuscript.tex and .pdf: the manuscript, 17 pages, 6 figures and 3 tables. TeXcount gives
-  4347 words including headings and captions, not counting references.
-- ejp/supplement.tex and .pdf: a supplementary note of 6 pages (sections S1 to S6) with the
+  4585 words including headings and captions, not counting references.
+- ejp/supplement.tex and .pdf: a supplementary note of 7 pages (sections S1 to S6) with the
   details of the checks that the manuscript cites.
 - ejp/cover_letter.tex and .pdf: the cover letter.
 
@@ -114,7 +114,7 @@ manuscript cites the thesis for the first 2.
 ## Reproducing everything
 
 Needs Python 3 with numpy, matplotlib and gmpy2 (imageio-ffmpeg is optional, for MP4 output), and a
-TeX distribution with lmodern, natbib, amsmath, graphicx, booktabs, setspace and hyperref. The
+TeX distribution with lmodern, natbib, amsmath, graphicx, booktabs, array, lineno, setspace and hyperref. The
 results here were made with Python 3.14.3, gmpy2 2.3.1 (MPFR 4.2.2, GMP 6.3.0), numpy 2.4.2 and
 matplotlib 3.10.8 on Windows, where the interpreter is `py -3`.
 

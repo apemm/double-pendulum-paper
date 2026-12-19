@@ -1,7 +1,7 @@
 % European Journal of Physics -- Paper (Mechanics), students' computational project
 %DIF LATEXDIFF DIFFERENCE FILE
-%DIF DEL manuscript.tex (submitted version)   Fri Dec 11 18:16:46 2026
-%DIF ADD manuscript.tex                                                                  Fri Dec 11 18:20:33 2026
+%DIF DEL manuscript.tex (submitted version)
+%DIF ADD manuscript.tex
 %
 % Build:  pdflatex manuscript && bibtex manuscript && pdflatex manuscript && pdflatex manuscript
 %
@@ -99,9 +99,9 @@ follow the true motion, and how does that time depend on the step and on the
 floating-point precision? We report a student project that measures this time
 and tests a model of it. We integrate with a }\DIFaddend fourth-order \DIFdelbegin \DIFdel{Runge
 --Kutta }\DIFdelend \DIFaddbegin \DIFadd{Runge--Kutta }\DIFaddend method
-in arbitrary-precision arithmetic, so \DIFdelbegin \DIFdel{we can vary }\DIFdelend the step $h$ and the number of
-significand bits $p$ \DIFdelbegin \DIFdel{independently and measure the effects of
-truncation and of roundoff separately. The time }\DIFdelend \DIFaddbegin \DIFadd{vary independently. The horizon }\DIFaddend $T$ \DIFdelbegin \DIFdel{for which a run agrees with
+in arbitrary-precision arithmetic, so \DIFdelbegin \DIFdel{we can vary }\DIFdelend the step $h$ and the \DIFdelbegin \DIFdel{number of significand bits }\DIFdelend \DIFaddbegin \DIFadd{precision
+}\DIFaddend $p$\DIFdelbegin \DIFdel{independently and measure the effects of
+truncation and of roundoff separately. The time }\DIFdelend \DIFaddbegin \DIFadd{, the number of bits in the significand, vary independently. The horizon }\DIFaddend $T$ \DIFdelbegin \DIFdel{for which a run agrees with
 }\DIFdelend \DIFaddbegin \DIFadd{of a run is the first
 time, in units of $\sqrt{l/g}$, at which it is $10^{-2}$ rod lengths from }\DIFaddend a
 far more accurate reference\DIFdelbegin \DIFdel{obeys a single law governed by the largest
@@ -382,39 +382,44 @@ of $d$, which has the same first crossing. We take $\epsilon=10^{-2}$, which is
 about where 2 }\DIFaddend superimposed animations can be told apart by eye. \DIFdelbegin %DIFDELCMD < 
 
 %DIFDELCMD < %%%
-\DIFdel{The reference is a much more accurate run, and we now show how far it can be
-trusted. Let $e_a$ }\DIFdelend \DIFaddbegin \DIFadd{This tolerance
-is our choice, so we also report results for $\epsilon=10^{-6}$, $10^{-4}$ }\DIFaddend and \DIFdelbegin \DIFdel{$e_r$ be the true errors of a run and of the reference.
-By the triangle inequality, $|d-e_a|\le e_r$. Both errors are amplified by the
-same dynamics, so their ratio stays near its initial value, which for RK4 runs with steps $2^{-k_a}$ and $2^{-k_r}$ is $2^{-4(k_r-k_a)}$. With $k_r=18$, the
+\DIFdel{The reference is a much more accurate run, }\DIFdelend \DIFaddbegin \DIFadd{This tolerance
+is our choice, so $T$ is an operational time and not an intrinsic one, and we
+also report results for $\epsilon=10^{-6}$, $10^{-4}$ }\DIFaddend and \DIFdelbegin \DIFdel{we now show how far it can be
+trusted. Let $e_a$ and $e_r$ be the true errors of a
+run and of the reference. By the triangle inequality, $|d-e_a|\le e_r$. Both errors are amplified by the
+same dynamics, so their ratio stays near its initial value, which for
+RK4 runs
+with steps $2^{-k_a}$ and $2^{-k_r}$ is $2^{-4(k_r-k_a)}$. With $k_r=18$, the
 separation $d$ equals the true error of every run with $k_a\le16$ to better than
-half a
-per cent, until that run reaches its own horizon }\DIFdelend \DIFaddbegin \DIFadd{$10^{-1}$}\DIFaddend .
+half a per cent, until that run reaches its own horizon}\DIFdelend \DIFaddbegin \DIFadd{$10^{-1}$}\DIFaddend .
 
-\DIFaddbegin \DIFadd{How far can the reference be trusted? Near the horizons the differences of
-runs at nested steps fall by $2^{\nestedLo}$ to $2^{\nestedHi}$ per halving
-for $10\le k\le16$, as an error of order $h^4$ requires. We also integrated the release by a
+\DIFaddbegin \DIFadd{How far can the reference be trusted? We integrated the release by a
 different method, an extrapolated midpoint rule of order 32 in 320-bit
 arithmetic~\mbox{%DIFAUXCMD
 \cite{hairer1993}}\hskip0pt%DIFAUXCMD
 . Against this second reference every horizon for
 $k\le16$ is unchanged at all 4 thresholds, and those for $k=17$ change by at
-most }\refChange\DIFadd{\ (section S1).
+most }\refChange\DIFadd{. Near the horizons the errors of runs at successive steps,
+read against it, fall by $2^{\nestedLo}$ to $2^{\nestedHi}$ per halving for
+$10\le k\le16$ (the median at each step), as an error of order $h^4$ requires
+(section S1).
 }
 
 \DIFaddend \subsection{Three experiments}
 
 \begin{description}
-\item[Truncation only.] With $p=237$, roundoff is \DIFdelbegin \DIFdel{fifty }\DIFdelend \DIFaddbegin \DIFadd{50 }\DIFaddend orders of magnitude
+\item[Truncation only.] With $p=237$, roundoff is \DIFdelbegin \DIFdel{fifty }\DIFdelend \DIFaddbegin \DIFadd{more than 45 }\DIFaddend orders of magnitude
 below truncation, so we vary $k$ from 4 to 17 and compare with $k=18$.
 \item[Roundoff only.] With \DIFdelbegin \DIFdel{$h$ fixed, }\DIFdelend \DIFaddbegin \DIFadd{$h=2^{-8}$, $2^{-12}$ or $2^{-16}$, }\DIFaddend we vary $p$
 from 11 to 128 and compare with the run at $p=237$ and the \emph{same} $h$. \DIFdelbegin \DIFdel{The two runs iterate }\DIFdelend \DIFaddbegin \DIFadd{Both
 runs apply }\DIFaddend the same discrete map, so \DIFdelbegin \DIFdel{their truncation errors are identical and cancel, which leaves
 only rounding.
-Ordinary hardware arithmetic cannot make this separation.
-}\DIFdelend \DIFaddbegin \DIFadd{only roundoff drives them apart, and
+Ordinary hardware arithmetic cannot make this separation}\DIFdelend \DIFaddbegin \DIFadd{only roundoff drives them apart, and
 the horizon measures agreement with the discrete orbit of that step.
-}\DIFaddend \item[Both.] With $p=24$, 32, 40, 53, and 64, we vary $k$ \DIFaddbegin \DIFadd{from 4 to 17 }\DIFaddend and
+Hardware arithmetic can be compared in the same way with a high-precision
+evaluation of the same map (section~\ref{sec:class}), and MPFR adds the
+controlled sweep in $p$}\DIFaddend .
+\item[Both.] With $p=24$, 32, 40, 53, and 64, we vary $k$ \DIFaddbegin \DIFadd{from 4 to 17 }\DIFaddend and
 compare with the reference of the first experiment.
 \DIFdelbegin \DIFdel{This is the situation of a student using
 single or double precision.
@@ -482,7 +487,7 @@ kinds of error are also vectors, and a coherent part and a random part combine
 in quadrature. So the sum in equation~(\ref{eq:error}) is an envelope, which
 is at most $\sqrt2$ above the quadrature form. Setting $G=e^{\lambda t}$ and }\DIFaddend $e(T)=\epsilon$ yields
 \begin{equation}
-T=\frac{1}{\lambda}\ln\frac{\epsilon}{A\,h^{4}+B\,2^{-p}h^{-\gamma}} .
+T=\frac{1}{\lambda}\ln\DIFaddbegin \left(\DIFaddend \frac{\epsilon}{A\,h^{4}+B\,2^{-p}h^{-\gamma}}\DIFaddbegin \right) \DIFaddend .
 \label{eq:horizon}
 \end{equation}
 With $h=2^{-k}$ \DIFdelbegin \DIFdel{the two }\DIFdelend \DIFaddbegin \DIFadd{and constants $T_A$ and $T_B$, the 2 }\DIFaddend limiting cases are
@@ -508,8 +513,8 @@ $4Ah^4=\gamma B2^{-p}h^{-\gamma}$ and
 }\begin{equation*}
 \DIFadd{k_{\mathrm{opt}}=\frac{p+\log_2\bigl(4A/(\gamma B)\bigr)}{4+\gamma},
 }\end{equation*}
-\DIFadd{which is $\log_2(4/\gamma)/(4+\gamma)\approx\kOptShift$ of a halving finer than
-$k^\ast$. So the best step falls by $1/(4+\gamma)$ halvings per extra bit, and
+\DIFadd{which is $\log_2(4/\gamma)/(4+\gamma)$ of a halving finer than $k^\ast$, or
+about }\kOptShift\DIFadd{\ for $\gamma=\tfrac12$. So the best step falls by $1/(4+\gamma)$ halvings per extra bit, and
 the greatest horizon rises by $(\ln2/\lambda)\,4/(4+\gamma)$ per bit}\DIFaddend .
 
 \section{Results}
@@ -561,7 +566,8 @@ error curves through every plateau and burst\DIFdelbegin \DIFdel{. Hence, the in
 initial condition grows, because the error is itself a perturbation. The growth
 is exponential only on average, since the local rate varies as the pendulum
 visits more and less unstable configurations. }\DIFdelend \DIFaddbegin \DIFadd{, and for $30<t<\TbaseFourteen$
-the curves with $8\le k\le16$ lie within }\scatterBob\DIFadd{\ decades (rms) of it.
+the curves with $8\le k\le16$ lie within }\scatterBob\DIFadd{\ decades (rms) of it
+while their errors are below $10^{-3}$.
 }\DIFaddend 
 
 \DIFdelbegin \DIFdel{Figure}\DIFdelend \DIFaddbegin \DIFadd{Does $G$ depend on how it is measured? Perturbations in 5 directions grow at
@@ -664,10 +670,16 @@ the same discrete map, so only roundoff is seen.}}
 its logarithm to a linear function of $p$ and $k$, with slope $-\log_{10}2$ in
 $p$, over the }\gammaRuns\DIFadd{\ runs at the 3 steps with $24\le p\le80$ whose
 horizons lie beyond $t=\slowStart$. This gives
-$\gamma=\gammaFit$, }\DIFaddend the random-walk value\DIFdelbegin \DIFdel{of $\tfrac12$. By equation~(\ref{eq:Tp}), reducing the step by this factor of 256 decreases the horizon by $\gamma\,8\ln2/\lambda$. Substituting $\gamma=\gammaRound$ and $\lambda=\lamPrec$ gives }\DIFdelend \DIFaddbegin \DIFadd{. However, the amplitudes scatter
-about the fit by }\gammaScatter\DIFadd{\ decades, a factor of }\DIFaddend about \DIFdelbegin \DIFdel{9.5 time units . In }\DIFdelend \DIFaddbegin \gammaFactor\DIFadd{. If we
+$\gamma=\gammaFit$, }\DIFaddend the random-walk value\DIFdelbegin \DIFdel{of $\tfrac12$. By }\DIFdelend \DIFaddbegin \DIFadd{. However, the amplitudes scatter
+about the fit by }\gammaScatter\DIFadd{\ decades, a factor of about }\gammaFactor\DIFadd{. If we
 estimate $\gamma$ from 2 steps at one precision, then it ranges from
-}\gammaTwoLo\DIFadd{\ to }\gammaTwoHi\DIFadd{, so 2 steps do not determine it. Even with
+}\gammaTwoLo\DIFadd{\ to }\gammaTwoHi\DIFadd{, so 2 steps do not determine it. With $\gamma$
+from the fit over 3 steps, }\DIFaddend equation~(\ref{eq:Tp}) \DIFdelbegin \DIFdel{, reducing the
+step by this factor of 256 decreases the horizon }\DIFdelend \DIFaddbegin \DIFadd{gives a fall of }\shiftPred\DIFadd{\
+time units from $h=2^{-8}$ to $2^{-16}$. At the }\shiftRuns\DIFadd{\ shared precisions
+the horizon falls by }\shiftMean\DIFadd{\ on average and }\DIFaddend by \DIFdelbegin \DIFdel{$\gamma\,8\ln2/\lambda$.
+Substituting $\gamma=\gammaRound$ and $\lambda=\lamPrec$ gives about 9.5 time units . In }\DIFdelend \DIFaddbegin \shiftLo\DIFadd{\ to }\shiftHi\DIFadd{, so
+the fit gives the direction of the shift and not its size. Even with
 a separate roundoff amplitude fitted at each step, equation~(\ref{eq:error})
 gives the horizons with rms
 errors of }\oneRmsLo\DIFadd{\ to }\oneRmsHi\DIFadd{\ time units and misses by up to }\oneMax\DIFadd{, as
@@ -721,10 +733,11 @@ $\theta_1=\pi/2$. Hence, the pendulum hangs horizontally with a constant
 velocity that produces no motion}\DIFdelend \DIFaddbegin \DIFadd{that would change
 $\theta_1$. Section S4 follows this arithmetic by hand}\DIFaddend . With the same \DIFdelbegin \DIFdel{eleven }\DIFdelend \DIFaddbegin \DIFadd{11 }\DIFaddend bits
 and $h=2^{-8}$ the \DIFdelbegin \DIFdel{increment first exceeds $2^{-11}$ at $t=0.129$ and the }\DIFdelend pendulum falls, so reducing the step has made the error
-total. \DIFdelbegin \DIFdel{Since the velocity freezes at
+\DIFdelbegin \DIFdel{total. Since the velocity freezes at
 $2^{p-k}$ and the angle needs $|\omega_1|>2^{k-p}$, the pattern is general for
-this release, and the pendulum stalled for every $h<2^{-p}$ we tried and moved for every $h>2^{-p}$. }\DIFdelend At \DIFdelbegin \DIFdel{$h=2^{-p}$ the increment is itself a tie, so the outcome depends on the last bit of
-$\pi/2$}\DIFdelend \DIFaddbegin \DIFadd{6 precisions from 10 to 16 bits the angles stayed constant with
+this release, and the pendulum stalled for every $h<2^{-p}$ we tried and moved for every $h>2^{-p}$. At $h=2^{-p}$ the increment is itself a tie, so the outcome depends on the last bit of
+$\pi/2$}\DIFdelend \DIFaddbegin \DIFadd{complete. At the 6 precisions that we tested, from 10 to 16 bits, the angles stayed
+constant with
 $h=2^{-p-1}$ and moved with $h=2^{-p+1}$. In a stalled run every roundoff
 error has the same sign, which is the opposite of the independent kicks of
 section~\ref{sec:model}}\DIFaddend .
@@ -738,18 +751,20 @@ the two-trajectory method of Benettin
 distance $10^{-8}$ with the fiducial orbit, and once per time unit we
 accumulate the logarithm of the growth of their separation and return the
 shadow to its original distance}\DIFdelend \DIFaddbegin \DIFadd{, in double precision with RK4 at
-$h=2^{-7}$}\DIFaddend . Over $2\times10^4$ time units \DIFdelbegin \DIFdel{this }\DIFdelend \DIFaddbegin \DIFadd{it }\DIFaddend gives $\lambda=\lamBen$\DIFdelbegin \DIFdel{. Of }%DIFDELCMD < \nEns%%%
-\DIFdel{\ other states at rest with the same energy, }%DIFDELCMD < \nChaotic%%%
-\DIFdelend \DIFaddbegin \DIFadd{, and
-other steps, other initial distances and twice the averaging time give
-}\lamConvLo\DIFaddend \ \DIFdelbegin \DIFdel{are chaotic with median }%DIFDELCMD < \lamBenEns%%%
+$h=2^{-7}$}\DIFaddend . Over $2\times10^4$ time units \DIFdelbegin \DIFdel{this }\DIFdelend \DIFaddbegin \DIFadd{it }\DIFaddend gives $\lambda=\lamBen$. \DIFdelbegin \DIFdel{Of }%DIFDELCMD < \nEns%%%
+\DIFdel{\ other states at rest with the
+same energy,
+}%DIFDELCMD < \nChaotic%%%
+\DIFdelend \DIFaddbegin \DIFadd{Other steps
+and other initial distances give }\lamConvHalfLo\DIFaddend \ \DIFdelbegin \DIFdel{are chaotic with median }%DIFDELCMD < \lamBenEns%%%
 \DIFdel{, and }%DIFDELCMD < \nReg%%%
-\DIFdelend \DIFaddbegin \DIFadd{to }\lamConvHi\DIFaddend \ \DIFdelbegin \DIFdel{lie on regular orbits.
+\DIFdelend \DIFaddbegin \DIFadd{to }\lamConvHalfHi\DIFaddend \ \DIFdelbegin \DIFdel{lie on regular orbits.
 The least-squares slope of $\ln d$ against $t$ for the $2^{-170}$ perturbation
 is }%DIFDELCMD < \lamDir%%%
-\DIFdel{\ over the whole run and }%DIFDELCMD < \lamDirWin%%%
-\DIFdel{\ for $t>20$, after the slow start
-from rest, which is the interval in which every horizon falls}\DIFdelend \DIFaddbegin \DIFadd{(section S5)}\DIFaddend .
+\DIFdelend \DIFaddbegin \DIFadd{over the
+same time and }\lamConvLo\DIFaddend \ \DIFdelbegin \DIFdel{over the whole run and }%DIFDELCMD < \lamDirWin%%%
+\DIFdelend \DIFaddbegin \DIFadd{to }\lamConvHi\DIFaddend \ \DIFdelbegin \DIFdel{for $t>20$, after the slow start
+from rest, which is the interval in which every horizon falls}\DIFdelend \DIFaddbegin \DIFadd{over twice the time (section S5)}\DIFaddend .
 
 \DIFdelbegin \DIFdel{The two values from numerical error agree with each other and with the direct
 growth rate over the same interval. All three }\DIFdelend \DIFaddbegin \DIFadd{In table~\ref{tab:lambda} the 3 finite-window values }\DIFaddend exceed the long-time
@@ -784,9 +799,9 @@ units of $\sqrt{g/l}$. \DIFdelbeginFL \DIFdelFL{The last three rows sample only 
 }%DIFDELCMD < \lamDirEarly%%%
 \DIFdelFL{\ over }\DIFdelendFL \DIFaddbeginFL \DIFaddFL{its block
 averages. Rows 2 to 4 sample }\DIFaddendFL the \DIFdelbeginFL \DIFdelFL{first half }\DIFdelendFL \DIFaddbeginFL \DIFaddFL{window shown, }\DIFaddendFL and \DIFdelbeginFL %DIFDELCMD < \lamDirLate%%%
-\DIFdelFL{\ over the second.
-Uncertainties }\DIFdelendFL \DIFaddbeginFL \DIFaddFL{their uncertainties }\DIFaddendFL are
-standard errors of the fitted \DIFdelbeginFL \DIFdelFL{slopes, }\DIFdelendFL \DIFaddbeginFL \DIFaddFL{slope for that window alone. Their dependence
+\DIFdelFL{\ over }\DIFdelendFL the \DIFdelbeginFL \DIFdelFL{second.
+Uncertainties }\DIFdelendFL \DIFaddbeginFL \DIFaddFL{uncertainties of rows 3 and 4
+}\DIFaddendFL are standard errors of the fitted \DIFdelbeginFL \DIFdelFL{slopes, }\DIFdelendFL \DIFaddbeginFL \DIFaddFL{slope for that window alone. Their dependence
 on the window }\DIFaddendFL and the \DIFdelbeginFL \DIFdelFL{long-time value
 }\DIFdelendFL \DIFaddbeginFL \DIFaddFL{threshold }\DIFaddendFL is \DIFdelbeginFL \DIFdelFL{uncertain by about }%DIFDELCMD < \lamBenSE%%%
 \DIFdelendFL \DIFaddbeginFL \DIFaddFL{given in the text}\DIFaddendFL .}
@@ -809,7 +824,7 @@ Horizon against precision, equation (\ref{eq:Tp}) & \DIFaddbeginFL \DIFaddFL{$24
 \subsection{Working precision}
 
 \DIFaddbegin \DIFadd{Which step is best at a given precision? }\DIFaddend Figure~\ref{fig:turn} shows the third
-experiment\DIFdelbegin \DIFdel{, where all }\DIFdelend \DIFaddbegin \DIFadd{. All }\DIFaddend precisions agree at large steps, \DIFdelbegin \DIFdel{since }\DIFdelend \DIFaddbegin \DIFadd{where }\DIFaddend truncation dominates.
+experiment\DIFdelbegin \DIFdel{, where all }\DIFdelend \DIFaddbegin \DIFadd{. All }\DIFaddend precisions agree at \DIFdelbegin \DIFdel{large steps, since }\DIFdelend \DIFaddbegin \DIFadd{the largest steps, where }\DIFaddend truncation dominates.
 As the step is reduced, \DIFdelbegin \DIFdel{each curve
 leaves }\DIFdelend \DIFaddbegin \DIFadd{the points for each precision leave }\DIFaddend the 237-bit line
 in turn and flatten\DIFdelbegin \DIFdel{s}\DIFdelend  , and at the lower precisions \DIFdelbegin \DIFdel{it
@@ -918,17 +933,18 @@ double }\DIFaddend the double-precision horizon \DIFdelbegin \DIFdel{of this pen
 sampled, so we use the }\DIFdelend \DIFaddbegin \DIFadd{at the }\DIFaddend long-time exponent \lamBen\DIFdelbegin \DIFdel{. Then, the number of steps is
 multiplied by }\DIFdelend \DIFaddbegin \DIFadd{, each
 time unit takes }\DIFaddend about \costFactor\ \DIFdelbegin \DIFdel{and }\DIFdelend \DIFaddbegin \DIFadd{times as many steps and the whole run about
-}\costTotal\DIFadd{\ times as many, and }\DIFaddend some \extraBits\ more bits are needed. \DIFdelbegin \DIFdel{At
-the
-finite-time rate }%DIFDELCMD < \lamStep%%%
-\DIFdel{\ of the first 160 time units, the numbers would
+}\costTotal\DIFadd{\ times as many, and }\DIFaddend some \extraBits\ more bits are needed \DIFdelbegin \DIFdel{. At
+the finite-time rate}%DIFDELCMD < \lamStep%%%
+\DIFdel{\ of the
+first 160 time units, the numbers would
 be nearer }%DIFDELCMD < \costFactorFT%%%
 \DIFdel{\ and }%DIFDELCMD < \extraBitsFT%%%
-\DIFdel{, but in both cases the }\DIFdelend \DIFaddbegin \DIFadd{So the
+\DIFdel{, but in both cases the }\DIFdelend \DIFaddbegin \DIFadd{(section S6 gives the values at the
+finite-window rate). So the
 }\DIFaddend horizon grows as the logarithm of the effort. \DIFdelbegin \DIFdel{In everyday units, the long-time exponent is
 $\lambda=\lamSI$~s$^{-1}$ for one-metre rods, so }\DIFdelend \DIFaddbegin \DIFadd{For 1~m rods, }\DIFaddend reducing the step
-tenfold adds $4\ln10/\lambda\approx\decadeSI$~s\DIFdelbegin \DIFdel{(}%DIFDELCMD < \decadeSIFT%%%
-\DIFdel{~s at the finite-time rate)}\DIFdelend , as we saw in our first runs.
+tenfold adds \DIFdelbegin \DIFdel{$4\ln10/\lambda\approx\decadeSI$~s(}%DIFDELCMD < \decadeSIFT%%%
+\DIFdel{~s at the finite-time rate)}\DIFdelend \DIFaddbegin \DIFadd{$4\ln10/\lambda$ time units, about }\decadeSI\DIFadd{~s}\DIFaddend , as we saw in our first runs.
 
 \DIFdelbegin \DIFdel{A method of order $n$ replaces 4 by $n$, and we verified that the error of
 forward Euler at fixed time scales as $h^{\ordEuler}$ and that of the explicit
@@ -973,14 +989,16 @@ two finest reference runs everything reported here finishes in minutes on a lapt
 of runs thatdiffer in step or precision and see them separate. Then, they plot
 the
 separation on a
-logarithmic scale and find straight lines, fit the horizons, and compare the resulting $\lambda$ with a two-trajectory estimate.
-Students without a }\DIFdelend \DIFaddbegin \DIFadd{for a system of equations. For the short route they need only
+logarithmic scale and find straight lines, fit the horizons, and compare the resulting $\lambda$ with a two-trajectory estimate. Students without a }\DIFdelend \DIFaddbegin \DIFadd{for a system of equations. For the short route they need only
 that, a logarithmic plot and a least-squares line. They need no Jacobian and
 no }\DIFaddend multiple-precision \DIFdelbegin \DIFdel{library can still carry out the third
 experiment, using double precision at }\DIFdelend \DIFaddbegin \DIFadd{library, since they measure $G$ by perturbing the
 release. To derive equation~(\ref{eq:error}) they need the local error of a
 method and }\DIFaddend the \DIFdelbegin \DIFdel{best step of }\DIFdelend \DIFaddbegin \DIFadd{sum of a geometric series, and the random-walk argument for
-$\gamma$ can be quoted.
+$\gamma$ can be quoted. The project is meant to leave a student able to measure the horizon of
+a simulation, separate the error of truncation from that of roundoff, test a
+model on runs that were not used to fit it, and say why a small energy error
+does not certify a trajectory.
 }
 
 \DIFadd{The short route uses the 2 hardware formats. Double precision at $h=2^{-11}$
@@ -999,8 +1017,9 @@ of the introduction.
 
 \begin{table}[t]
 \centering
-\caption{\DIFaddFL{The short route with hardware arithmetic. The results are those of
-}\texttt{\DIFaddFL{classroom.py}}\DIFaddFL{, and section S6 gives its plots and timings.}}
+\caption{\DIFaddFL{The short route with hardware arithmetic. The results of tasks 2 to 5, of
+the energy check and of the control are those of }\texttt{\DIFaddFL{classroom.py}}\DIFaddFL{, and
+section S6 gives its plots and timings.}}
 \label{tab:tasks}
 \small
 \begin{tabular}{>{\raggedright\arraybackslash}p{0.31\textwidth}>{\raggedright\arraybackslash}p{0.30\textwidth}>{\raggedright\arraybackslash}p{0.31\textwidth}}
@@ -1010,9 +1029,9 @@ of the introduction.
 \DIFaddFL{1, 2. Overlay 2 animations, plot $d$ on a logarithmic scale, read off $T$ }&
 \DIFaddFL{nothing yet, since the tolerance is a choice }& \DIFaddFL{$T$ shifts with the tolerance}\\
 \DIFaddFL{3. Fit a line to $T$ against $k$ in double precision }& \DIFaddFL{exponential growth }&
-\DIFaddFL{fails, $\lambda=\classLam$ }\DIFaddendFL for \DIFdelbeginFL \DIFdelFL{which the double-precision
-horizon can be predicted from
-the known exponent before it is measured. }\DIFdelendFL \DIFaddbeginFL \DIFaddFL{$4\le k\le9$ and }\classLamFine\DIFaddFL{\ for $7\le k\le9$}\\
+\DIFaddFL{fails, $\lambda=\classLam$ for $4\le k\le9$ and }\classLamFine\DIFaddFL{\ }\DIFaddendFL for \DIFdelbeginFL \DIFdelFL{which the double-precision
+horizon can be predicted from the known exponent before it is measured .
+}\DIFdelendFL \DIFaddbeginFL \DIFaddFL{$7\le k\le9$}\\
 \DIFaddFL{4. Perturb the release by $10^{-13}$ and predict $T$ from the separation $G$
 of the pair }& \DIFaddFL{assumptions 1 and 2 with the measured $G$ }& \DIFaddFL{holds to
 }\classPredMiss\DIFaddFL{\ at $k=8$ and 9, fails by up to }\classPredCoarse\DIFaddFL{\ at coarser
@@ -1042,18 +1061,21 @@ on this orbit they differ from the correctly rounded value in about
 and then rounded, the single-precision run equals the 24-bit run of
 table~\ref{tab:best} bit for bit at every recorded time and all 14 steps
 (}\texttt{\DIFadd{single\_check.py}}\DIFadd{). For the full project, replace the number
-type by a multiple-precision one and add the precision sweep and the stall.
-The 135 runs of the 3 experiments take about 3 hours on one core.
+type by a multiple-precision one and add the precision sweep, the stall and
+the test of section 4.4, in which students fit the model with
+one precision left out, predict its best step and its horizons, and explain
+the residuals.
+The 135 runs of the full project take about 3 hours on one core.
 }
 
 \DIFaddend \section{Conclusion}
 
-\DIFdelbegin \DIFdel{While numerical error grows approximately exponentially,
-the accuracy horizon
-depends logarithmically on the effective amplitude of that error. For the }\DIFdelend \DIFaddbegin \DIFadd{For the }\DIFaddend double pendulum integrated by RK4, \DIFdelbegin \DIFdel{that time increases by $4\ln2/\lambda$ per halving of the step and by $\ln2/\lambda$ per bit of precision, up to a ceiling set by
-whichever source of error is larger. In double precision, the ceiling is about
+\DIFdelbegin \DIFdel{While numerical error grows approximately exponentially, the accuracy horizon depends logarithmically on the effective amplitude of that error. For the double }\DIFdelend \DIFaddbegin \DIFadd{For the double }\DIFaddend pendulum integrated by \DIFdelbegin \DIFdel{RK4, that time increases by $4\ln2/\lambda$ per halving of the step and
+by $\ln2/\lambda$ per bit of precision, up to a ceiling set by
+whichever source of error is larger.
+In double precision, the ceiling is about
 }%DIFDELCMD < \TBestDouble%%%
-\DIFdelend \DIFaddbegin \DIFadd{the error of a run is an amplitude
+\DIFdelend \DIFaddbegin \DIFadd{RK4, the error of a run is an amplitude
 times the growth of a perturbation. For truncation the amplitude is $Ah^4$,
 and it gives the horizons for $2^{-17}\le h\le2^{-9}$ to within }\predMax\DIFaddend \ \DIFdelbegin \DIFdel{natural }\DIFdelend time
 units. \DIFdelbegin \DIFdel{The same measurements give the finite-time
@@ -1062,7 +1084,9 @@ Lyapunov exponent of the trajectory to within a few per cent, and its }\DIFdelen
 horizon to within }\heldTmaxHi\DIFadd{\ time units, and at 11 bits the model fails. A
 straight-line fit gives $\lambda=\lamStep$, a finite-window rate that ranges
 from }\lamStepHalfB\DIFadd{\ to }\lamStepHalfA\DIFadd{\ over half windows and lies }\lamExcessLo\DIFadd{\
-to }\lamExcessHi\DIFadd{\% above the }\DIFaddend long-time \DIFdelbegin \DIFdel{value to within twenty per cent}\DIFdelend \DIFaddbegin \DIFadd{exponent }\lamBen\DIFaddend . Students who
+to }\lamExcessHi\DIFadd{\% above the }\DIFaddend long-time \DIFdelbegin \DIFdel{value to within twenty per cent}\DIFdelend \DIFaddbegin \DIFadd{exponent }\lamBen\DIFadd{. We tested the model
+on one release of one system with one method, so its constants and its scatter
+are those of this case}\DIFaddend . Students who
 complete the project see that the system responds to truncation and roundoff
 as it responds to any other perturbation, and they learn to ask for how long
 any simulation is accurate.
@@ -1076,22 +1100,23 @@ over the interval studied.
 %DIFDELCMD < %%%
 \DIFdelend \section*{Acknowledgments}
 \DIFdelbegin \DIFdel{This work began as a final project in Math~165, Numerical Analysis, at Harvey
-Mudd College. Claude Code (Claude Opus 5 and Claude Fable 5.1) was used to
+Mudd College. }\DIFdelend Claude Code (Claude Opus 5\DIFdelbegin \DIFdel{and Claude }\DIFdelend \DIFaddbegin \DIFadd{, Claude Opus 5.5, Claude }\DIFaddend Fable 5.1 \DIFdelbegin \DIFdel{) was used to
 revise manuscript prose and assist with computational code and LaTeX editing.
-OpenAI Codex (GPT-6) assisted with further revisions and LaTeX checks. The
-authors take responsibility for the content and results. }\DIFdelend \DIFaddbegin \DIFadd{Claude Code (Claude Opus 5, Claude Opus 5.5, Claude Fable 5.1 and Claude Fable
-5.2), the Claude app and OpenAI Codex (GPT-6) were used in this work. The
+}\DIFdelend \DIFaddbegin \DIFadd{and Claude Fable
+5.2), the Claude app and }\DIFaddend OpenAI Codex (GPT-6) \DIFdelbegin \DIFdel{assisted with further revisions and
+LaTeX checks. The
+authors }\DIFdelend \DIFaddbegin \DIFadd{were used in this work. The
 authors wrote the original programs, and the tools assisted in writing and
 debugging the analysis and figure code. The tools were also used to proofread
 the text and to revise it for clarity. For this revision
 the tools were used to audit the code, to assist with the scripts for the new
 checks (}\texttt{\DIFadd{gbs.py}}\DIFadd{, }\texttt{\DIFadd{checks.py}}\DIFadd{, }\texttt{\DIFadd{classroom.py}}\DIFadd{,
-}\texttt{\DIFadd{extra\_runs.py}}\DIFadd{, }\texttt{\DIFadd{lyapunov\_convergence.py}}\DIFadd{ and
+}\texttt{\DIFadd{extra\_runs.py}}\DIFadd{, }\texttt{\DIFadd{lyapunov\_convergence.py}} \DIFadd{and
 }\texttt{\DIFadd{single\_check.py}}\DIFadd{) and to assist with
 LaTeX editing. A review in the Claude app suggested the single-precision
 comparison of section 5.3, and the authors ran it with the final code. The authors verified all of the output of these
-tools, reran every computation with the final code, and take responsibility
-for the content and results.}\DIFaddend
+tools, reran every computation with the final code, and }\DIFaddend take responsibility
+for the content and results.
 
 \section*{Data availability statement}
 \DIFdelbegin \DIFdel{The }\DIFdelend \DIFaddbegin \DIFadd{A supplementary note (sections S1 to S6), the }\DIFaddend code that produced every result
