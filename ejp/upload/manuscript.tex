@@ -32,26 +32,26 @@ simulated double pendulum: a student computational project}
 \maketitle
 
 \begin{abstract}
-\noindent For how long does a fixed-step simulation of a double pendulum
-follow the true motion, and how does that time depend on the step and on the
-floating-point precision? We report a student project that measures this time
-and tests a model of it. We integrate with a fourth-order Runge--Kutta method
-in arbitrary-precision arithmetic, so the step $h$ and the precision
-$p$, the number of bits in the significand, vary independently. The horizon $T$ of a run is the first
-time, in units of $\sqrt{l/g}$, at which it is $10^{-2}$ rod lengths from a
-far more accurate reference. Outside the coarsest steps and the lowest
-precisions, an error curve is one growth curve multiplied by an amplitude. For
-truncation the amplitude is $Ah^4$ with one fitted constant $A$, and it gives
-$T$ to within \predMax\ time units for $2^{-17}\le h\le2^{-9}$. For roundoff
-the amplitude follows $2^{-p}h^{-\gamma}$ only to a factor of about
-\gammaFactor, so the model predicts the best step only to within one halving.
-However, the error of a run measured early predicts its own horizon to within
-\ownMax\ time units. Straight-line fits of $T$ give a growth rate of \lamStep,
+\noindent We consider a fixed-step simulation of a double pendulum and ask for how long
+it follows the true motion, and how this time depends on the step and on the
+floating-point precision. In the student project reported here we measure this
+time and test a model of it. We integrate with a fourth-order Runge--Kutta
+method in arbitrary-precision arithmetic, so we can change the step $h$ and
+the precision $p$, the number of bits in the significand, one at a time. We
+call the horizon $T$ of a run the first time, in units of $\sqrt{l/g}$, at
+which the run is $10^{-2}$ rod lengths from a far more accurate reference.
+Outside the coarsest steps and the lowest precisions, every error curve is one
+growth curve multiplied by an amplitude. For truncation the amplitude is
+$Ah^4$ with one fitted constant $A$, which gives $T$ to within \predMax\ time
+units for $2^{-17}\le h\le2^{-9}$. For roundoff the amplitude follows
+$2^{-p}h^{-\gamma}$ only to a factor of about \gammaFactor. Hence, the model
+predicts the best step only to within one halving, although the error of a run
+measured early predicts the horizon of that run to within \ownMax\ time units. Straight-line fits of $T$ give a growth rate of \lamStep,
 which depends on the fitted window (\lamStepHalfB\ to \lamStepHalfA\ over half
 windows), and the long-time Lyapunov exponent is \lamBen. In double precision
-no step that we tried follows the pendulum past about 100 time units, and with
-11 bits and a small step the computed angles never change. A short version needs only hardware
-arithmetic.
+none of the steps that we tried follows the pendulum past about 100 time
+units, and with 11 bits and a small step the computed angles never change. A
+short version of the project needs only hardware arithmetic.
 \end{abstract}
 
 \noindent\textbf{Keywords:} double pendulum, chaos, Lyapunov exponent, numerical
@@ -61,21 +61,21 @@ integration, roundoff error, computational physics education
 
 A program that simulates a double pendulum makes a small error at every step,
 and when the motion is chaotic these errors grow. For how long can the simulation be
-believed? If
-the error grows as $e_0e^{\lambda t}$, then it reaches a tolerance $\epsilon$ at
+believed? Suppose that the error grows as $e_0e^{\lambda t}$. Then it reaches
+a tolerance $\epsilon$ at
 $T=\lambda^{-1}\ln(\epsilon/e_0)$, so reducing $e_0$ by a factor $r$ adds only
 $\ln r/\lambda$~\cite{lighthill1986,strogatz2015}. This law takes 2 lines, and
 a student learns little by confirming it. So the project reported here tests
-the assumptions behind it. We make the floating-point precision a parameter of
-the program, so the step and the precision vary independently, and we measure
-the error of truncation and the error of roundoff separately. Students then
-find 3 places where the law fails. The growth is not uniform, so the horizons
-rise in steps, which the measured growth of a perturbation predicts and a
-straight line does not. The amplitude of the roundoff error is not a smooth
-function of the step and the precision, so the best step can be predicted
-only to within a halving. At low precision and a small step the computed
-angles never change. Students also find that a small energy error does not
-answer the question.
+the assumptions behind it. In our program the floating-point
+precision is a parameter, so we can change the step and the precision one at a
+time and measure the error of truncation apart from the error of roundoff.
+Students who do the project find 3 places where the law fails. Since the
+growth is not uniform, the horizons rise in steps, which the measured growth
+of a perturbation predicts and a straight line does not. The amplitude of the
+roundoff error is not a smooth function of the step and the precision. Hence,
+the best step can be predicted only to within a halving. At low precision and
+a small step the computed angles never change. They also find that a small
+energy error does not answer the question.
 
 Each ingredient is known. For the double pendulum, Shinbrot
 \textit{et al}~\cite{shinbrot1992} measured the divergence of 2 real
@@ -148,13 +148,13 @@ rods horizontal and pointing the same way, so $E=0$.
 We write equations (\ref{eq:eom1}) and (\ref{eq:eom2}) as a first-order system
 for $\bm y=(\theta_1,\theta_2,\omega_1,\omega_2)$ and advance it with the
 classical fourth-order Runge--Kutta method (RK4)~\cite{hairer1993} at a fixed
-step $h$. We avoid adaptive step-size control, since its purpose is to hide the
-dependence on $h$ that we want to see.
+step $h$. An adaptive method would choose its own steps to hide the dependence on
+$h$. This dependence is what we want to see, so we do not use one.
 
 A binary floating-point number is $\pm M2^{e}$, where the significand $M$ is an
 integer of $p$ bits~\cite{ieee754,goldberg1991}. We call $2^{-p}$ the rounding unit. The MPFR library~\cite{fousse2007}
 rounds the result of each operation to the nearest such number, with a tie
-going to the even significand, so one operation has a relative error of at
+going to the even significand. Hence, one operation has a relative error of at
 most $2^{-p}$. Our program sets $p$ and calls MPFR from Python through
 \texttt{gmpy2}. We wrote the programs with the assistance of the AI
 tools named in the Acknowledgments, which were also used to audit them, and we
@@ -553,16 +553,18 @@ double precision with $h=2^{-10}$.}
 
 \subsection{The cost of a longer horizon}
 
-How much work does a longer horizon take? A fixed-step run to time $T$ takes
-$T2^k$ steps. From equation~(\ref{eq:Tk}), a gain of $\Delta T$ multiplies the
-steps per unit time by $e^{\lambda\Delta T/4}$, and the precision must rise by
-about $\lambda\Delta T(4+\gamma)/(4\ln2)$ bits to stay at the optimum. To
-double the double-precision horizon at the long-time exponent \lamBen, each
+How much work does a longer horizon take? We know that a fixed-step run to
+time $T$ takes $T2^k$ steps. By equation~(\ref{eq:Tk}), a gain of $\Delta T$
+multiplies the steps per unit time by $e^{\lambda\Delta T/4}$, and to stay at
+the optimum the precision must rise by about
+$\lambda\Delta T(4+\gamma)/(4\ln2)$ bits. Suppose that we double the
+double-precision horizon at the long-time exponent \lamBen. Then each
 time unit takes about \costFactor\ times as many steps and the whole run about
 \costTotal\ times as many, and some \extraBits\ more bits are needed (section S6 gives the values at the
-finite-window rate). So the
+finite-window rate). Hence, the
 horizon grows as the logarithm of the effort. For 1~m rods, reducing the step
-tenfold adds $4\ln10/\lambda$ time units, about \decadeSI~s, as we saw in our first runs.
+tenfold adds $4\ln10/\lambda$ time units, which is about \decadeSI~s and is
+what we saw in our first runs.
 
 \subsection{What survives the horizon}
 
@@ -580,25 +582,27 @@ chaotic system.
 \label{sec:class}
 
 Only the 2 authors have carried out the project, and no class has yet, so
-what follows is a suggestion. The project fits a course in computational
-physics, or the numerical part of a mechanics course, once students have
-programmed RK4 for a system of equations. For the short route they need only
-that, a logarithmic plot and a least-squares line. They need no Jacobian and
-no multiple-precision library, since they measure $G$ by perturbing the
-release. To derive equation~(\ref{eq:error}) they need the local error of a
-method and the sum of a geometric series, and the random-walk argument for
-$\gamma$ can be quoted. The project is meant to leave a student able to measure the horizon of
-a simulation, separate the error of truncation from that of roundoff, test a
+what follows is a suggestion. We think the project fits a course in
+computational physics, or the numerical part of a mechanics course, once
+students have programmed RK4 for a system of equations. The short route asks
+for nothing more than this program, a logarithmic plot and a least-squares
+line. Since students measure $G$ by perturbing the release, they need neither
+a Jacobian nor a multiple-precision library. To derive
+equation~(\ref{eq:error}) they need the local error of a method and the sum of
+a geometric series, and they can quote the random-walk argument for $\gamma$.
+After the project a student should be able to measure the horizon of a
+simulation, separate the error of truncation from the error of roundoff, test a
 model on runs that were not used to fit it, and say why a small energy error
 does not certify a trajectory.
 
-The short route uses the 2 hardware formats. Double precision at $h=2^{-11}$
-follows the pendulum to $t\approx100$ (table~\ref{tab:best}), so it is the
-reference for single precision at every step and for double precision at
-$k\le9$. Table~\ref{tab:tasks} lists the tasks, what each one tests, and what
-the script \texttt{classroom.py} in the supplementary material gives in about
-\classMinutes\ minutes on a laptop. Most of the tests fail, and the student finds what replaces the two-line law
-of the introduction.
+On the short route students use the 2 hardware formats. We know from
+table~\ref{tab:best} that double precision at $h=2^{-11}$ follows the pendulum
+to $t\approx100$. Hence, it is the reference for single precision at every
+step and for double precision at $k\le9$. For each task,
+table~\ref{tab:tasks} gives what it tests and what the script
+\texttt{classroom.py} in the supplementary material gives in about
+\classMinutes\ minutes on a laptop. Most of the tests fail, so the student
+finds what replaces the two-line law of the introduction.
 
 \begin{table}[t]
 \centering
@@ -635,35 +639,36 @@ exponential growth & $d\propto t^{\regPower}$ up to $t=1000$, and no horizon\\
 \end{tabular}
 \end{table}
 
-Task 5c explains a difference from table~\ref{tab:best}. The script and our
-multiple-precision program do the same operations in the same order. However,
-the single-precision sine and cosine of NumPy are not correctly rounded, and
-on this orbit they differ from the correctly rounded value in about
-\classMismatch\% of calls. With these 2 functions computed in double precision
-and then rounded, the single-precision run equals the 24-bit run of
+In task 5c the single-precision run of the script differs from the 24-bit run
+of table~\ref{tab:best}, even though the script and our multiple-precision
+program do the same operations in the same order. The cause is that the
+single-precision sine and cosine of NumPy are not correctly rounded. On this
+orbit they differ from the correctly rounded value in about \classMismatch\%
+of calls. If we compute these 2 functions in double precision and then round,
+the single-precision run equals the 24-bit run of
 table~\ref{tab:best} bit for bit at every recorded time and all 14 steps
 (\texttt{single\_check.py}). For the full project, replace the number
 type by a multiple-precision one and add the precision sweep, the stall and
 the test of section 4.4, in which students fit the model with
 one precision left out, predict its best step and its horizons, and explain
 the residuals.
-The 135 runs of the full project take about 3 hours on one core.
+The full project has 135 runs, which take about 3 hours on one core.
 
 \section{Conclusion}
 
-For the double pendulum integrated by RK4, the error of a run is an amplitude
-times the growth of a perturbation. For truncation the amplitude is $Ah^4$,
-and it gives the horizons for $2^{-17}\le h\le2^{-9}$ to within \predMax\ time
-units. For roundoff it follows $2^{-p}h^{-\gamma}$ to within a factor of about
-\gammaFactor. So the best step can be predicted to one halving and the longest
-horizon to within \heldTmaxHi\ time units, and at 11 bits the model fails. A
-straight-line fit gives $\lambda=\lamStep$, a finite-window rate that ranges
-from \lamStepHalfB\ to \lamStepHalfA\ over half windows and lies \lamExcessLo\
+We found that for the double pendulum integrated by RK4, the error of a run is
+an amplitude times the growth of a perturbation. For truncation the amplitude
+is $Ah^4$, which gives the horizons for $2^{-17}\le h\le2^{-9}$ to within
+\predMax\ time units. For roundoff the amplitude follows $2^{-p}h^{-\gamma}$
+only to within a factor of about \gammaFactor. Hence, we can predict the best
+step to one halving and the longest horizon to within \heldTmaxHi\ time units,
+and at 11 bits the model fails. A straight-line fit gives $\lambda=\lamStep$.
+This is a finite-window rate, which ranges from \lamStepHalfB\ to \lamStepHalfA\ over half windows and lies \lamExcessLo\
 to \lamExcessHi\% above the long-time exponent \lamBen. We tested the model
 on one release of one system with one method, so its constants and its scatter
 are those of this case. Students who
 complete the project see that the system responds to truncation and roundoff
-as it responds to any other perturbation, and they learn to ask for how long
+as it responds to any other perturbation. They also learn to ask for how long
 any simulation is accurate.
 
 \section*{Acknowledgments}
