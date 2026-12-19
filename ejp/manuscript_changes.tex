@@ -134,84 +134,92 @@ integration, roundoff error, computational physics education
 
 \section{Introduction}
 
-\DIFdelbegin \DIFdel{The double pendulum is among the simplest mechanical systems that are chaotic, so it is popular in teaching. In this journal, D'Alessio~\mbox{%DIFAUXCMD
+\DIFdelbegin \DIFdel{The double pendulum is among the simplest mechanical systems that are chaotic ,
+so itis popular in teaching. In this journal, D'Alessio~\mbox{%DIFAUXCMD
 \cite{dalessio2023}
 }\hskip0pt%DIFAUXCMD
 has given a combined analytical, numerical, and
 experimental treatment,
 including the full spectrum of Lyapunov exponents, aimed at upper-year
-undergraduates. Earlier pedagogical studies measured the divergence of two real
+undergraduates. Earlier pedagogical studies measured the divergence of
+two real
 pendulums released together~\mbox{%DIFAUXCMD
 \cite{shinbrot1992}}\hskip0pt%DIFAUXCMD
-, developed the
-apparatus as a
+, developed the apparatus as a
 laboratory experiment~\mbox{%DIFAUXCMD
 \cite{levien1993}}\hskip0pt%DIFAUXCMD
-, }\DIFdelend \DIFaddbegin \DIFadd{For how long can a simulated double pendulum be believed? A small energy
-error does not answer the question. If
-the error grows as $e_0e^{\lambda t}$, then it reaches a tolerance $\epsilon$ at
-$T=\lambda^{-1}\ln(\epsilon/e_0)$, so reducing $e_0$ by a factor $r$ adds only
-$\ln r/\lambda$~\mbox{%DIFAUXCMD
-\cite{lighthill1986,strogatz2015}}\hskip0pt%DIFAUXCMD
-. This law takes 2 lines, }\DIFaddend and
-\DIFdelbegin \DIFdel{mapped the onset of chaos
+, and mapped the onset of chaos
 numerically as a function of energy~\mbox{%DIFAUXCMD
 \cite{stachowiak2006}}\hskip0pt%DIFAUXCMD
-. Calv\~ao and Penna~\mbox{%DIFAUXCMD
+. Calv\~ao and
+Penna~\mbox{%DIFAUXCMD
 \cite{calvao2015} }\hskip0pt%DIFAUXCMD
 reviewed in this journal the numerical methods used to
 study the system, and de Oliveira~\mbox{%DIFAUXCMD
 \cite{oliveira2024} }\hskip0pt%DIFAUXCMD
-gives a recent
-pedagogical review. In all of them, the simulation is }\DIFdelend \DIFaddbegin \DIFadd{a student learns little by confirming it. So the project reported here tests
-the assumptions behind it. We make the floating-point precision a parameter of the
-program, so the step and the precision vary independently and we measure the
-errors of truncation and of roundoff separately. Students then find where the
-law holds and where it fails. It fails in 3 ways. First, the growth is not
-uniform, so the horizons rise in steps, which the measured growth of a
-perturbation predicts and }\DIFaddend a \DIFdelbegin \DIFdel{tool whose
+gives a
+recent
+pedagogical review. In all of them, the simulation is }\DIFdelend \DIFaddbegin \DIFadd{A program that simulates a double pendulum makes a small error at every step,
+and the chaotic motion amplifies it. For how long can the simulation be
+believed? If
+the error grows as $e_0e^{\lambda t}$, then it reaches a tolerance $\epsilon$ at
+$T=\lambda^{-1}\ln(\epsilon/e_0)$, so reducing $e_0$ by a factor $r$ adds only
+$\ln r/\lambda$~\mbox{%DIFAUXCMD
+\cite{lighthill1986,strogatz2015}}\hskip0pt%DIFAUXCMD
+. This law takes 2 lines, and
+a student learns little by confirming it. So the project reported here tests
+the assumptions behind it. We make the floating-point precision a parameter of
+the program, so the step and the precision vary independently, and we measure
+the error of truncation and the error of roundoff separately. Students then
+find 3 places where the law fails. The growth is not uniform, so the horizons
+rise in steps, which the measured growth of a perturbation predicts and }\DIFaddend a
+\DIFdelbegin \DIFdel{tool whose
 output is taken to be the motion of the pendulum, and this paper studies the accuracy of that tool.
-}\DIFdelend \DIFaddbegin \DIFadd{straight line does not. Second, the amplitude of
-the roundoff error is not a smooth function of the step and the precision, so
-the best step can be predicted only to within a halving. Third, at low
-precision and a small step the computed angles never change.
-}\DIFaddend 
+}%DIFDELCMD < 
 
-\DIFdelbegin \DIFdel{Sensitive dependence on initial conditions means that a small perturbation grows
+%DIFDELCMD < %%%
+\DIFdel{Sensitive dependence on initial conditions means that a small perturbation grows
 exponentially, and a numerical integrator supplies a small perturbation at every
-step }\DIFdelend \DIFaddbegin \DIFadd{Each ingredient is known. For the double pendulum, Shinbrot
-}\textit{\DIFadd{et al}}\DIFadd{~\mbox{%DIFAUXCMD
-\cite{shinbrot1992} }\hskip0pt%DIFAUXCMD
-measured the divergence of 2 real
-pendulums and compared its rate with a simulation, D'Alessio~\mbox{%DIFAUXCMD
-\cite{dalessio2023}
-}\hskip0pt%DIFAUXCMD
-computed the full spectrum of Lyapunov exponents, Calv\~ao and
-Penna~\mbox{%DIFAUXCMD
-\cite{calvao2015} }\hskip0pt%DIFAUXCMD
-reviewed the numerical techniques used to study the
-system and noted that RK4 in double precision has a best step, and de Oliveira~\mbox{%DIFAUXCMD
-\cite{oliveira2024} }\hskip0pt%DIFAUXCMD
-gives a recent teaching account.
-For other systems, Teixeira }\textit{\DIFadd{et al}}\DIFadd{~\mbox{%DIFAUXCMD
-\cite{teixeira2007} }\hskip0pt%DIFAUXCMD
-found the
-logarithmic dependence of the reliable time on the step}\DIFaddend , \DIFdelbegin \DIFdel{by truncating the Taylor series of the solution and by rounding each
-arithmetic result. Hence, the computed trajectory must leave the true trajectory
-after a finite time, however carefully the program is written.
-Lorenz~\mbox{%DIFAUXCMD
+step , by truncating the Taylor series of the solution and by rounding each
+arithmetic result.
+Hence, }\DIFdelend \DIFaddbegin \DIFadd{straight line does not. The amplitude of }\DIFaddend the \DIFdelbegin \DIFdel{computed trajectory must leave the true trajectory
+after a finite time, however carefully the program is written. Lorenz~\mbox{%DIFAUXCMD
 \cite{lorenz1963} }\hskip0pt%DIFAUXCMD
 found chaos in this way, and Lighthill~\mbox{%DIFAUXCMD
 \cite{lighthill1986} }\hskip0pt%DIFAUXCMD
 later called the time in question the horizon of
-predictability.
-The reliability of long computations of chaotic systemshas
+predictability. The reliability of long computations of chaotic systemshas
 since been examined in atmospheric modelling~\mbox{%DIFAUXCMD
 \cite{teixeira2007} }\hskip0pt%DIFAUXCMD
 and with
 multiple-precision arithmetic~\mbox{%DIFAUXCMD
 \cite{liao2009}}\hskip0pt%DIFAUXCMD
-. In particular, }\DIFdelend Li
+. In particular, }\DIFdelend \DIFaddbegin \DIFadd{roundoff error is not a smooth
+function of the step and the precision, so the best step can be predicted
+only to within a halving. At low precision and a small step the computed
+angles never change. Students also find that a small energy error does not
+answer the question.
+}
+
+\DIFadd{Each ingredient is known. For the double pendulum, Shinbrot
+}\textit{\DIFadd{et al}}\DIFadd{~\mbox{%DIFAUXCMD
+\cite{shinbrot1992} }\hskip0pt%DIFAUXCMD
+measured the divergence of 2 real
+pendulums and compared its rate with a simulation, and
+D'Alessio~\mbox{%DIFAUXCMD
+\cite{dalessio2023} }\hskip0pt%DIFAUXCMD
+computed the full spectrum of Lyapunov
+exponents. Calv\~ao and Penna~\mbox{%DIFAUXCMD
+\cite{calvao2015} }\hskip0pt%DIFAUXCMD
+reviewed the numerical
+techniques used to study the system and noted that RK4 in double precision has
+a best step, and de Oliveira~\mbox{%DIFAUXCMD
+\cite{oliveira2024} }\hskip0pt%DIFAUXCMD
+gives a recent teaching
+account. For other systems, Teixeira }\textit{\DIFadd{et al}}\DIFadd{~\mbox{%DIFAUXCMD
+\cite{teixeira2007} }\hskip0pt%DIFAUXCMD
+found
+that the reliable time depends logarithmically on the step. }\DIFaddend Li
 \textit{et al}~\DIFdelbegin \DIFdel{\mbox{%DIFAUXCMD
 \cite{li2001} }\hskip0pt%DIFAUXCMD
 showed }\DIFdelend \DIFaddbegin \DIFadd{\mbox{%DIFAUXCMD
@@ -229,8 +237,8 @@ estimated the exponent from the
 divergence of two equivalent }\DIFdelend \DIFaddbegin \DIFadd{. Kehlet and
 Logg~\mbox{%DIFAUXCMD
 \cite{kehlet2017} }\hskip0pt%DIFAUXCMD
-derived the scaling of accumulated roundoff with the
-step, the divergence of 2 }\DIFaddend computations that round differently \DIFdelbegin \DIFdel{. These studies treat the Lorenz and similar systems and are written
+derived how the accumulated roundoff scales with the
+step. The divergence of 2 }\DIFaddend computations that round differently \DIFdelbegin \DIFdel{. These studies treat the Lorenz and similar systems and are written
 for researchers. For students, Hayes~\mbox{%DIFAUXCMD
 \cite{hayes2004} }\hskip0pt%DIFAUXCMD
 discussed what a computed
@@ -253,45 +261,45 @@ precision. The closest precedent is the undergraduate thesis of
 significand widths\DIFdelbegin \DIFdel{and
 observed that }\DIFdelend \DIFaddbegin \DIFadd{. In that thesis }\DIFaddend the wider formats follow a 113-bit solution
 for longer \DIFdelbegin \DIFdel{, but did not
-relate this time }\DIFdelend \DIFaddbegin \DIFadd{and an 11-bit run stays constant, and the relation }\DIFaddend to the Lyapunov
-exponent \DIFaddbegin \DIFadd{is left open.
+relate this time }\DIFdelend \DIFaddbegin \DIFadd{and an 11-bit run stays constant. However, the relation }\DIFaddend to the
+Lyapunov exponent \DIFaddbegin \DIFadd{is left open.
 }
 
 \DIFadd{We contribute the controlled comparison in one undergraduate mechanics
-project. It has separate sweeps of dyadic steps and of significand widths. It
-compares both with the growth of an independently seeded perturbation, predicts
-a third experiment from the first 2, and checks the position error against the
-energy error}\DIFaddend .
+project. We sweep dyadic steps and significand widths separately, we compare
+both sweeps with the growth of an independently seeded perturbation, we
+predict a third experiment from the first 2, and we check the position error
+against the energy error}\DIFaddend .
 \DIFdelbegin \DIFdel{However, in our experience, students who simulate a double pendulum are seldom asked how long their result
-can be believed, and the informal checks they apply, such as watching the energy, cannot answer this question.
+can be believed, and the informal checks they apply, such as watching the energy , cannot answer this question.
 }\DIFdelend 
 
 \DIFdelbegin \DIFdel{This }\DIFdelend \DIFaddbegin \DIFadd{The }\DIFaddend work began as our final project in \DIFdelbegin \DIFdel{an undergraduate course on numerical
 analysis. We simulated identical double pendulums with different steps and
 different floating-point formats and watched the trajectories separate. We noted
 that a step ten }\DIFdelend \DIFaddbegin \DIFadd{Math~165, Numerical Analysis, at Harvey
-Mudd College, where a step 10 }\DIFaddend times smaller, at \DIFdelbegin \DIFdel{ten }\DIFdelend \DIFaddbegin \DIFadd{10 }\DIFaddend times the cost, added only
+Mudd College. There a step 10 }\DIFaddend times smaller, at \DIFdelbegin \DIFdel{ten }\DIFdelend \DIFaddbegin \DIFadd{10 }\DIFaddend times the cost, added only
 \DIFdelbegin \DIFdel{five to ten
-}\DIFdelend \DIFaddbegin \DIFadd{5 to 10 }\DIFaddend seconds of agreement \DIFdelbegin \DIFdel{, which prompted this paper.
-Here we redo the project with a
-controlled design, explain that observation, and show that the numerical error
+}\DIFdelend \DIFaddbegin \DIFadd{5 to 10 }\DIFaddend seconds of agreement \DIFdelbegin \DIFdel{, which prompted this paper. Here we redo the project with a controlled design, explain that observation, and show that the numerical error
 measures the Lyapunov exponent, so the explanation is quantitative.
-}%DIFDELCMD < 
+}\DIFdelend \DIFaddbegin \DIFadd{between 2 simulated pendulums. In
+section~\ref{sec:class} we say where the project fits, what it needs and what
+a short version gives, and the supplementary note, which we cite by its
+sections S1 to S6, holds the details of the checks.
+}\DIFaddend 
 
-%DIFDELCMD < %%%
-\DIFdel{We believe the project is useful to physics education at the advanced
-undergraduate level in three ways. First, it gives students a
-concrete meaning
-for the Lyapunov exponent in terms of something they control. Second, it
+\DIFdelbegin \DIFdel{We believe the project is useful to physics education at the advanced
+undergraduate level in three ways. First, it gives students a concrete meaning
+for the Lyapunov exponent in terms of something they control.
+Second, it
 separates truncation error from roundoff error, which are usually taught
 together and rarely distinguished in practice. Finally, it corrects two common
 beliefs, that a smaller step always gives a better answer and that conservation
-of energy certifies a trajectory}\DIFdelend \DIFaddbegin \DIFadd{between 2 simulated pendulums.
-Section~\ref{sec:class} says where the project fits, what it needs and what a
-short version gives. The supplementary note, which we cite
-by its sections S1 to S6, holds the details of the checks}\DIFaddend .
+of energy certifies a trajectory.
+}%DIFDELCMD < 
 
-\section{The project}
+%DIFDELCMD < %%%
+\DIFdelend \section{The project}
 
 \subsection{Model}
 

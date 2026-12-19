@@ -59,56 +59,59 @@ integration, roundoff error, computational physics education
 
 \section{Introduction}
 
-For how long can a simulated double pendulum be believed? A small energy
-error does not answer the question. If
+A program that simulates a double pendulum makes a small error at every step,
+and the chaotic motion amplifies it. For how long can the simulation be
+believed? If
 the error grows as $e_0e^{\lambda t}$, then it reaches a tolerance $\epsilon$ at
 $T=\lambda^{-1}\ln(\epsilon/e_0)$, so reducing $e_0$ by a factor $r$ adds only
 $\ln r/\lambda$~\cite{lighthill1986,strogatz2015}. This law takes 2 lines, and
 a student learns little by confirming it. So the project reported here tests
-the assumptions behind it. We make the floating-point precision a parameter of the
-program, so the step and the precision vary independently and we measure the
-errors of truncation and of roundoff separately. Students then find where the
-law holds and where it fails. It fails in 3 ways. First, the growth is not
-uniform, so the horizons rise in steps, which the measured growth of a
-perturbation predicts and a straight line does not. Second, the amplitude of
-the roundoff error is not a smooth function of the step and the precision, so
-the best step can be predicted only to within a halving. Third, at low
-precision and a small step the computed angles never change.
+the assumptions behind it. We make the floating-point precision a parameter of
+the program, so the step and the precision vary independently, and we measure
+the error of truncation and the error of roundoff separately. Students then
+find 3 places where the law fails. The growth is not uniform, so the horizons
+rise in steps, which the measured growth of a perturbation predicts and a
+straight line does not. The amplitude of the roundoff error is not a smooth
+function of the step and the precision, so the best step can be predicted
+only to within a halving. At low precision and a small step the computed
+angles never change. Students also find that a small energy error does not
+answer the question.
 
 Each ingredient is known. For the double pendulum, Shinbrot
 \textit{et al}~\cite{shinbrot1992} measured the divergence of 2 real
-pendulums and compared its rate with a simulation, D'Alessio~\cite{dalessio2023}
-computed the full spectrum of Lyapunov exponents, Calv\~ao and
-Penna~\cite{calvao2015} reviewed the numerical techniques used to study the
-system and noted that RK4 in double precision has a best step, and de Oliveira~\cite{oliveira2024} gives a recent teaching account.
-For other systems, Teixeira \textit{et al}~\cite{teixeira2007} found the
-logarithmic dependence of the reliable time on the step, Li
+pendulums and compared its rate with a simulation, and
+D'Alessio~\cite{dalessio2023} computed the full spectrum of Lyapunov
+exponents. Calv\~ao and Penna~\cite{calvao2015} reviewed the numerical
+techniques used to study the system and noted that RK4 in double precision has
+a best step, and de Oliveira~\cite{oliveira2024} gives a recent teaching
+account. For other systems, Teixeira \textit{et al}~\cite{teixeira2007} found
+that the reliable time depends logarithmically on the step. Li
 \textit{et al}~\cite{li2000,li2001} found that a given precision has a best
 step and a longest reliable time, and Wang and Li~\cite{wang2014} found that
 the reliable time is linear in the number of digits. Kehlet and
-Logg~\cite{kehlet2017} derived the scaling of accumulated roundoff with the
-step, the divergence of 2 computations that round differently has been used
+Logg~\cite{kehlet2017} derived how the accumulated roundoff scales with the
+step. The divergence of 2 computations that round differently has been used
 to estimate the largest Lyapunov exponent~\cite{mendes2016} and to detect
 unreliable simulations~\cite{nepomuceno2018}, and
 Liao~\cite{liao2009} computed reliable long trajectories in multiple
 precision. The closest precedent is the undergraduate thesis of
 Wild~\cite{wild2019}, who integrated the same pendulum with RK4 at the IEEE
 significand widths. In that thesis the wider formats follow a 113-bit solution
-for longer and an 11-bit run stays constant, and the relation to the Lyapunov
-exponent is left open.
+for longer and an 11-bit run stays constant. However, the relation to the
+Lyapunov exponent is left open.
 
 We contribute the controlled comparison in one undergraduate mechanics
-project. It has separate sweeps of dyadic steps and of significand widths. It
-compares both with the growth of an independently seeded perturbation, predicts
-a third experiment from the first 2, and checks the position error against the
-energy error.
+project. We sweep dyadic steps and significand widths separately, we compare
+both sweeps with the growth of an independently seeded perturbation, we
+predict a third experiment from the first 2, and we check the position error
+against the energy error.
 
 The work began as our final project in Math~165, Numerical Analysis, at Harvey
-Mudd College, where a step 10 times smaller, at 10 times the cost, added only
-5 to 10 seconds of agreement between 2 simulated pendulums.
-Section~\ref{sec:class} says where the project fits, what it needs and what a
-short version gives. The supplementary note, which we cite
-by its sections S1 to S6, holds the details of the checks.
+Mudd College. There a step 10 times smaller, at 10 times the cost, added only
+5 to 10 seconds of agreement between 2 simulated pendulums. In
+section~\ref{sec:class} we say where the project fits, what it needs and what
+a short version gives, and the supplementary note, which we cite by its
+sections S1 to S6, holds the details of the checks.
 
 \section{The project}
 
