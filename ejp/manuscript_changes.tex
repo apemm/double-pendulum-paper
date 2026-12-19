@@ -348,9 +348,9 @@ version uses Python with }\texttt{\DIFdel{gmpy2}}%DIFAUXCMD
 \DIFdelend \DIFaddbegin \DIFadd{rounds the result of each operation to the nearest such number, with a tie
 going to the even significand}\DIFaddend , \DIFdelbegin \DIFdel{and both are thin wrappers around MPFR. }\DIFdelend \DIFaddbegin \DIFadd{so one operation has a relative error of at
 most $2^{-p}$. Our program sets $p$ and calls MPFR from Python through
-}\texttt{\DIFadd{gmpy2}}\DIFadd{. We wrote the programs, the AI tools named in the
-Acknowledgments were used to audit them, and we reran every computation with
-the final code. Here $p$ counts the bits of the significand and not the storage
+}\texttt{\DIFadd{gmpy2}}\DIFadd{. We wrote the programs with the assistance of the AI
+tools named in the Acknowledgments, which were also used to audit them, and we
+reran every computation with the final code. Here $p$ counts the bits of the significand and not the storage
 width of a format. }\DIFaddend With $p=24$, 53, 64, and 113 the significand has the width
 of the IEEE single, double, extended, and quadruple formats\DIFdelbegin \DIFdel{~\mbox{%DIFAUXCMD
 \cite{ieee754,goldberg1991}}\hskip0pt%DIFAUXCMD
@@ -1081,11 +1081,13 @@ revise manuscript prose and assist with computational code and LaTeX editing.
 OpenAI Codex (GPT-6) assisted with further revisions and LaTeX checks. The
 authors take responsibility for the content and results. }\DIFdelend \DIFaddbegin \DIFadd{Claude Code (Claude Opus 5, Claude Opus 5.5, Claude Fable 5.1 and Claude Fable
 5.2), the Claude app and OpenAI Codex (GPT-6) were used in this work. The
-authors wrote the original simulation and analysis programs. For this revision
-the tools were used to audit that code, to assist with the scripts for the new
+authors wrote the original programs, and the tools assisted in writing and
+debugging the analysis and figure code. The tools were also used to proofread
+the text and to revise it for clarity. For this revision
+the tools were used to audit the code, to assist with the scripts for the new
 checks (}\texttt{\DIFadd{gbs.py}}\DIFadd{, }\texttt{\DIFadd{checks.py}}\DIFadd{, }\texttt{\DIFadd{classroom.py}}\DIFadd{,
 }\texttt{\DIFadd{extra\_runs.py}}\DIFadd{, }\texttt{\DIFadd{lyapunov\_convergence.py}}\DIFadd{ and
-}\texttt{\DIFadd{single\_check.py}}\DIFadd{), to proofread the revised text and to assist with
+}\texttt{\DIFadd{single\_check.py}}\DIFadd{) and to assist with
 LaTeX editing. A review in the Claude app suggested several of the new checks,
 among them the second reference solution, the held-out test of section 4.4 and
 the single-precision comparison of section 5.3, and the authors ran each of
