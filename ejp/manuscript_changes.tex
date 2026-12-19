@@ -135,7 +135,7 @@ integration, roundoff error, computational physics education
 \section{Introduction}
 
 \DIFdelbegin \DIFdel{The double pendulum is among the simplest mechanical systems that are chaotic ,
-so itis popular in teaching. In this journal, D'Alessio~\mbox{%DIFAUXCMD
+so it is popular in teaching. In this journal, D'Alessio~\mbox{%DIFAUXCMD
 \cite{dalessio2023}
 }\hskip0pt%DIFAUXCMD
 has given a combined analytical, numerical, and
@@ -155,19 +155,19 @@ numerically as a function of energy~\mbox{%DIFAUXCMD
 Penna~\mbox{%DIFAUXCMD
 \cite{calvao2015} }\hskip0pt%DIFAUXCMD
 reviewed in this journal the numerical methods used to
-study the system, and de Oliveira~\mbox{%DIFAUXCMD
-\cite{oliveira2024} }\hskip0pt%DIFAUXCMD
-gives a
-recent
-pedagogical review. In all of them, the simulation is }\DIFdelend \DIFaddbegin \DIFadd{A program that simulates a double pendulum makes a small error at every step,
-and the chaotic motion amplifies it. For how long can the simulation be
+study the system, }\DIFdelend \DIFaddbegin \DIFadd{A program that simulates a double pendulum makes a small error at every step,
+and when the motion is chaotic these errors grow. For how long can the simulation be
 believed? If
 the error grows as $e_0e^{\lambda t}$, then it reaches a tolerance $\epsilon$ at
 $T=\lambda^{-1}\ln(\epsilon/e_0)$, so reducing $e_0$ by a factor $r$ adds only
 $\ln r/\lambda$~\mbox{%DIFAUXCMD
 \cite{lighthill1986,strogatz2015}}\hskip0pt%DIFAUXCMD
-. This law takes 2 lines, and
-a student learns little by confirming it. So the project reported here tests
+. This law takes 2 lines, }\DIFaddend and
+\DIFdelbegin \DIFdel{de Oliveira~\mbox{%DIFAUXCMD
+\cite{oliveira2024} }\hskip0pt%DIFAUXCMD
+gives a
+recent
+pedagogical review. In all of them, the simulation is }\DIFdelend \DIFaddbegin \DIFadd{a student learns little by confirming it. So the project reported here tests
 the assumptions behind it. We make the floating-point precision a parameter of
 the program, so the step and the precision vary independently, and we measure
 the error of truncation and the error of roundoff separately. Students then

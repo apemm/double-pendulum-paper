@@ -61,7 +61,7 @@ integration, roundoff error, computational physics education
 \section{Introduction}
 
 A program that simulates a double pendulum makes a small error at every step,
-and the chaotic motion amplifies it. For how long can the simulation be
+and when the motion is chaotic these errors grow. For how long can the simulation be
 believed? If
 the error grows as $e_0e^{\lambda t}$, then it reaches a tolerance $\epsilon$ at
 $T=\lambda^{-1}\ln(\epsilon/e_0)$, so reducing $e_0$ by a factor $r$ adds only
