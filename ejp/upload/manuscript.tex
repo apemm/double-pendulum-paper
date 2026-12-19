@@ -508,10 +508,10 @@ Does a small energy error certify a trajectory? It does not.
 Figure~\ref{fig:energy} shows both errors for a double-precision run with
 $h=2^{-10}$, one step coarser than the best. The absolute energy error
 stays below $10^{-\dEexp}$. However, the position error passes $10^{-2}$ at
-$t\approx\TdoubleKten$ and reaches 1 by $t\approx\TdoubleRod$. Energy confines
-the state to a 3-dimensional surface in phase space, and chaotic divergence
-takes place within that surface, so a computed state can reach a
-macroscopically different state at nearly the same energy.
+$t\approx\TdoubleKten$ and reaches 1 by $t\approx\TdoubleRod$. Note that energy
+only confines the state to a 3-dimensional surface in phase space. Chaotic
+divergence takes place within that surface. Hence, a computed state can reach
+a macroscopically different state at nearly the same energy.
 
 \begin{figure}[t]
 \centering
@@ -532,8 +532,9 @@ the optimum the precision must rise by about
 $\lambda\Delta T(4+\gamma)/(4\ln2)$ bits. Suppose that we double the
 double-precision horizon at the long-time exponent \lamBen. Then each
 time unit takes about \costFactor\ times as many steps and the whole run about
-\costTotal\ times as many, with about \extraBits\ extra bits. Both
-estimates use $\gamma=\gammaFit$ and count steps only. Section S6 gives the values at the finite-window rate. Hence, the horizon
+\costTotal\ times as many, with about \extraBits\ extra bits. Note that
+both estimates use $\gamma=\gammaFit$ and count steps only. The values at the
+finite-window rate are in section S6. Hence, the horizon
 grows as the logarithm of the effort. In the truncation regime a tenfold
 reduction in step adds $4\ln10/\lambda$ time units, about \decadeSI~s
 for 1~m rods.
@@ -559,18 +560,21 @@ to make a logarithmic plot and fit a straight line. To derive
 equation~(\ref{eq:error}) they also need the local error of RK4 and the sum
 of a geometric series. They can quote the random-walk estimate of $\gamma$.
 
-After the project a student can measure a horizon and can tell the error of
-truncation from that of roundoff. The student has also tested a prediction on
-a run left out of a fit, and can say why a small energy error does not
-certify a trajectory.
+The project has 4 learning outcomes, and each belongs to a task of
+table~\ref{tab:tasks}. In tasks 1 and 2 students measure a horizon. In task 3
+they test a prediction on runs that were left out of the fit, and in task 5
+they separate the error of truncation from that of roundoff by changing the
+precision at a fixed step. Task 6 shows why a small energy error does not
+certify a trajectory, since the energy stays close after the horizon has
+passed.
 
 For the short project we use double precision at $h=2^{-11}$ as a reference
-up to $t\approx100$ (table~\ref{tab:best}). Table~\ref{tab:tasks} gives the
-tasks. In task 3 the class fits $A$ at $k=8$ and writes down the
-predictions for $k=7$ and 9 before making either run. The coarser step gives
-the larger miss, and the class should find out why. Since students measure
-$G$ by perturbing the release, they need neither a Jacobian nor a
-multiple-precision library.
+up to $t\approx100$ (table~\ref{tab:best}). In task 3 the constant $A$ is
+fixed from the run at $k=8$, and the predicted horizons for $k=7$ and 9 are
+written down before either run is made. The larger miss is at the coarser
+step, which students are asked to explain. Since $G$ is measured by
+perturbing the release, neither a Jacobian nor a multiple-precision library
+is needed.
 
 \begin{table}[t]
 \centering
@@ -610,16 +614,16 @@ $t^{\regPower}$. No crossing by 1000.\\
 \end{table}
 
 In task 5c the script and our 24-bit program do the same operations in
-the same order. Why do they give different horizons? We compared NumPy's
-single-precision sine and cosine with the same functions evaluated in double
-precision and rounded to single. On a sample of angles the results differed
-\classMismatch\% of the time (section S6). With the second choice the
+the same order, yet they give different horizons. This is due to
+NumPy's single-precision sine and cosine, which differed
+\classMismatch\% of the time on a sample of angles from the same functions
+evaluated in double precision and then rounded to single (section S6). With the rounded double-precision functions the
 computed states agree with 24-bit MPFR at every recorded time for all 14
 steps (\texttt{single\_check.py}).
 
-For the full project students add the precision sweep, the stall and the test
-of section 4.4. They leave one precision out, predict the best step and the
-horizons at that precision, and account for the residuals. The 135 main runs take
+The full project adds the precision sweep, the stall and the test of section
+4.4, where one precision is left out and students predict its best step and
+horizons before accounting for the residuals. The 135 main runs take
 about 3 hours on one core.
 
 \section{Conclusion}
