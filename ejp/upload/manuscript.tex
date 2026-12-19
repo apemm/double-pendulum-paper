@@ -38,10 +38,10 @@ in 9 predictions is \omitMax\ time units for $2^{-17}\le h\le2^{-9}$.
 The roundoff
 amplitudes scatter about the fitted law by \gammaScatter\ decades. From the
 2 sweeps we predict the best sampled step at each of 5 precisions to within
-one halving. A straight-line fit to the horizons gives a growth rate of
-\lamStep\ for this release and tolerance. The 2 halves of the window give
-\lamStepHalfA\ and \lamStepHalfB. A separate long-time estimate of the largest
-Lyapunov exponent gives \lamBen. A short version of the project uses only
+one halving. For this release and tolerance a line fitted to the horizons
+has a growth rate of \lamStep, although the 2 halves of its window give
+\lamStepHalfA\ and \lamStepHalfB, and the largest Lyapunov exponent, which
+we estimate separately over a long time, is \lamBen. A short version of the project uses only
 single and double precision.
 \end{abstract}
 
@@ -57,9 +57,9 @@ only 5 to 10 more seconds of agreement between 2 runs.
 Suppose that the error grows as $e_0e^{\lambda t}$. Then it reaches a
 tolerance $\epsilon$ at $T=\lambda^{-1}\ln(\epsilon/e_0)$, so reducing $e_0$
 by a factor $r$ adds only $\ln r/\lambda$~\cite{lighthill1986,strogatz2015}.
-This takes 2 lines. It leaves open how large $e_0$ is for a given step and
-precision, and which $\lambda$ to use. We ask students to predict how long a
-run will be accurate before they measure its horizon.
+This takes 2 lines. However, it does not say how large $e_0$ is for a given
+step and precision, or which $\lambda$ to use, so we ask students to predict
+how long a run will be accurate before they measure its horizon.
 
 The horizons rise in steps. A small change in the release lets us predict
 these steps. At fixed precision the horizon can also fall as the step is
@@ -559,16 +559,18 @@ to make a logarithmic plot and fit a straight line. To derive
 equation~(\ref{eq:error}) they also need the local error of RK4 and the sum
 of a geometric series. They can quote the random-walk estimate of $\gamma$.
 
-By the end students should be able to measure a horizon, separate truncation
-from roundoff, test a prediction on a run left out of a fit, and explain
-why a small energy error does not certify a trajectory.
+After the project a student can measure a horizon and can tell the error of
+truncation from that of roundoff. The student has also tested a prediction on
+a run left out of a fit, and can say why a small energy error does not
+certify a trajectory.
 
 For the short project we use double precision at $h=2^{-11}$ as a reference
 up to $t\approx100$ (table~\ref{tab:best}). Table~\ref{tab:tasks} gives the
-tasks. In task 3, have the class fit $A$ at $k=8$ and write down the
-predictions for 7 and 9 before running either. Why does the coarser step
-give the larger miss? The students measure $G$ by perturbing the release,
-so they need neither a Jacobian nor a multiple-precision library.
+tasks. In task 3 the class fits $A$ at $k=8$ and writes down the
+predictions for $k=7$ and 9 before making either run. The coarser step gives
+the larger miss, and the class should find out why. Since students measure
+$G$ by perturbing the release, they need neither a Jacobian nor a
+multiple-precision library.
 
 \begin{table}[t]
 \centering
@@ -631,9 +633,9 @@ With roundoff we predicted the best step to within one halving at all
 only to within a factor of about 3, so we missed the longest horizon by up
 to \heldTmaxHi\ time units, and at 11 bits the model fails. The constants and the scatter are for this release and method.
 
-The fitted rate \lamStep\ describes growth over the window of the step
-sweep. Its 2 halves give \lamStepHalfA\ and \lamStepHalfB. The long-time
-estimate \lamBen\ comes from a separate calculation.
+The fitted rate \lamStep\ is for the window of the step sweep, whose 2
+halves give \lamStepHalfA\ and \lamStepHalfB, and the long-time estimate
+\lamBen\ comes from a separate calculation.
 
 Students who complete the project see that the system responds to
 truncation and roundoff as it responds to any other perturbation.

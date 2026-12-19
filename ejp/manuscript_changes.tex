@@ -114,20 +114,22 @@ in 9 predictions is }\omitMax\DIFadd{\ time units for $2^{-17}\le h\le2^{-9}$.
 The roundoff
 amplitudes scatter about the fitted law by }\gammaScatter\DIFadd{\ decades. From the
 2 sweeps we predict the best sampled step at each of 5 precisions to within
-one halving. A straight-line fit to the horizons gives a }\DIFaddend growth rate of
-\DIFdelbegin \DIFdel{a perturbed trajectory over the same interval and
+one halving. For this release and tolerance a line fitted to the horizons
+has a }\DIFaddend growth rate of \DIFdelbegin \DIFdel{a perturbed trajectory over the same interval and
 within 20\% of the long-time exponent }%DIFDELCMD < \lamBen%%%
-\DIFdelend \DIFaddbegin \lamStep\DIFaddend \ \DIFdelbegin \DIFdel{from the standard two-trajectory
+\DIFdelend \DIFaddbegin \lamStep\DIFadd{, although the 2 halves of its window give
+}\lamStepHalfA\DIFaddend \ \DIFdelbegin \DIFdel{from the standard two-trajectory
 method. In double precision, the pendulum cannot be followed for more than about
 }%DIFDELCMD < \TBestDouble%%%
-\DIFdel{\ natural time units with this method, but its energy stays constant
+\DIFdel{\ natural timeunits with this method, but its energy stays constant
 to $10^{-\dEexp}$ in units of $mgl$ throughout. The project is suitable for
-advanced undergraduates in physics or applied mathematics and requires only a
-short program. It shows that numerical error is a small perturbation, so its
+advanced undergraduates in physics or applied mathematics and requires only
+a
+short program.
+It shows that numerical error is a small perturbation, so its
 growth measures the Lyapunov exponent.
-}\DIFdelend \DIFaddbegin \DIFadd{for this release and tolerance. The 2 halves of the window give
-}\lamStepHalfA\DIFadd{\ and }\lamStepHalfB\DIFadd{. A separate long-time estimate of the largest
-Lyapunov exponent gives }\lamBen\DIFadd{. A short version of the project uses only
+}\DIFdelend \DIFaddbegin \DIFadd{and }\lamStepHalfB\DIFadd{, and the largest Lyapunov exponent, which
+we estimate separately over a long time, is }\lamBen\DIFadd{. A short version of the project uses only
 single and double precision.
 }\DIFaddend \end{abstract}
 
@@ -136,13 +138,14 @@ integration, roundoff error, computational physics education
 
 \section{Introduction}
 
-\DIFdelbegin \DIFdel{The double pendulumis among the simplest mechanical systems that are chaotic,
-so it is popular in teaching. In this journal, D'Alessio~\mbox{%DIFAUXCMD
+\DIFdelbegin \DIFdel{The double pendulumis among the simplest mechanical systems that are chaotic, so it is popular in teaching.
+In this journal, D'Alessio~\mbox{%DIFAUXCMD
 \cite{dalessio2023}
 }\hskip0pt%DIFAUXCMD
-has given a combined analytical, numerical, and
-experimental treatment, including the full spectrum of Lyapunov exponents, aimed at upper-year
-undergraduates. Earlier pedagogical studies }\DIFdelend \DIFaddbegin \DIFadd{In our numerical analysis course we simulated a double pendulum. A step
+has given a combined analytical, numerical, and experimental treatment,
+including the full spectrum of Lyapunov exponents, aimed at upper-year
+undergraduates.
+Earlier pedagogical studies }\DIFdelend \DIFaddbegin \DIFadd{In our numerical analysis course we simulated a double pendulum. A step
 10 times smaller took 10 times the work for the same interval and gave
 only 5 to 10 more seconds of agreement between 2 runs.
 }
@@ -152,9 +155,9 @@ tolerance $\epsilon$ at $T=\lambda^{-1}\ln(\epsilon/e_0)$, so reducing $e_0$
 by a factor $r$ adds only $\ln r/\lambda$~\mbox{%DIFAUXCMD
 \cite{lighthill1986,strogatz2015}}\hskip0pt%DIFAUXCMD
 .
-This takes 2 lines. It leaves open how large $e_0$ is for a given step and
-precision, and which $\lambda$ to use. We ask students to predict how long a
-run will be accurate before they measure its horizon.
+This takes 2 lines. However, it does not say how large $e_0$ is for a given
+step and precision, or which $\lambda$ to use, so we ask students to predict
+how long a run will be accurate before they measure its horizon.
 }
 
 \DIFadd{The horizons rise in steps. A small change in the release lets us predict
@@ -978,12 +981,13 @@ for 1~m rods.
 \cite{hammel1987,hammel1988,grebogi1990,sauer1997,hayes2004}
 }\hskip0pt%DIFAUXCMD
 motivate this distinction, but do not establish it for this pendulum.
-As a check on one observable, we computed the time-averaged kinetic energy over
+As a check on
+one observable, we computed the time-averaged kinetic energy over
 }\DIFdelend \DIFaddbegin \DIFadd{Can 2 runs agree on a time average after they part? We averaged the kinetic energy over every step of an RK4 run
 with $h=2^{-7}$ and }\DIFaddend $10^4$ \DIFdelbegin \DIFdel{time units in single and double precision. The trajectories separate
-after about fifty time units, but the averages are 1.357 and 1.358. This
-agreement does not establish the accuracy of other averages or of the long-time Lyapunov exponent.
-}\DIFdelend \DIFaddbegin \DIFadd{time units. In units of $mgl$ the average is
+after about fifty time units, but the
+averages are 1.357 and 1.358. This
+agreement does not establish the accuracy of other averages or of the long-time Lyapunov exponent. }\DIFdelend \DIFaddbegin \DIFadd{time units. In units of $mgl$ the average is
 $\keSingle\pm\keSingleSE$ in single precision and $\keDouble\pm\keDoubleSE$ in
 double precision, where the standard errors are from 10 blocks of 1000 time
 units. Yet the 2 trajectories part after about 50 time units. This is an
@@ -1015,17 +1019,19 @@ equation~(\ref{eq:error}) they also need the local error of RK4 and the sum
 of a geometric series. They can quote the random-walk estimate of $\gamma$.
 }
 
-\DIFadd{By the end students should be able to measure a horizon, separate truncation
-from roundoff, test a prediction on a run left out of a fit, and explain
-why a small energy error does not certify a trajectory.
+\DIFadd{After the project a student can measure a horizon and can tell the error of
+truncation from that of roundoff. The student has also tested a prediction on
+a run left out of a fit, and can say why a small energy error does not
+certify a trajectory.
 }
 
 \DIFadd{For the short project we use double precision at $h=2^{-11}$ as a reference
 up to $t\approx100$ (table~\ref{tab:best}). Table~\ref{tab:tasks} gives the
-tasks. In task 3, have the class fit $A$ at $k=8$ and write down the
-predictions for 7 and 9 before running either. Why does the coarser step
-give the larger miss? The students measure $G$ by perturbing the release,
-so they need neither a Jacobian nor a }\DIFaddend multiple-precision \DIFdelbegin \DIFdel{library can still carry out the third
+tasks. In task 3 the class fits $A$ at $k=8$ and writes down the
+predictions for $k=7$ and 9 before making either run. The coarser step gives
+the larger miss, and the class should find out why. Since students measure
+$G$ by perturbing the release, they need neither a Jacobian nor a
+}\DIFaddend multiple-precision \DIFdelbegin \DIFdel{library can still carry out the third
 experiment, using double
 precision at the best step of table~\ref{tab:best} as
 the reference for single precision.
@@ -1107,10 +1113,10 @@ only to within a factor of about 3, so we missed the longest horizon by up
 to }\heldTmaxHi\DIFadd{\ time units, and at 11 bits the model fails. The constants and the scatter are for this release and method.
 }
 
-\DIFadd{The fitted rate }\lamStep\DIFadd{\ describes growth over the window of the step
-sweep. Its 2 halves give }\lamStepHalfA\DIFadd{\ and }\lamStepHalfB\DIFadd{. The }\DIFaddend long-time
-\DIFdelbegin \DIFdel{value to within twenty per cent.
-}\DIFdelend \DIFaddbegin \DIFadd{estimate }\lamBen\DIFadd{\ comes from a separate calculation.
+\DIFadd{The fitted rate }\lamStep\DIFadd{\ is for the window of the step sweep, whose 2
+halves give }\lamStepHalfA\DIFadd{\ and }\lamStepHalfB\DIFadd{, and the }\DIFaddend long-time \DIFdelbegin \DIFdel{value to within twenty per cent.
+}\DIFdelend \DIFaddbegin \DIFadd{estimate
+}\lamBen\DIFadd{\ comes from a separate calculation.
 }
 
 \DIFaddend Students who complete the project see that the system responds to
