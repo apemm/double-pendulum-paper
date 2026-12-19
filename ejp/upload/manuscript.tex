@@ -130,7 +130,9 @@ rods horizontal and pointing the same way, so $E=0$.
 
 We integrate equations (\ref{eq:eom1}) and (\ref{eq:eom2}) for
 $\bm y=(\theta_1,\theta_2,\omega_1,\omega_2)$ by classical fourth-order
-Runge--Kutta (RK4)~\cite{hairer1993} with fixed step $h$.
+Runge--Kutta (RK4)~\cite{hairer1993} with fixed step $h$. An adaptive method
+would choose its own steps to hide the dependence on $h$, which is what we
+want to see.
 
 A binary floating-point number is $\pm M2^{e}$, where the significand $M$ is an
 integer of $p$ bits~\cite{ieee754,goldberg1991}. We call $2^{-p}$ the rounding unit. The MPFR library~\cite{fousse2007}
@@ -449,7 +451,8 @@ equation~(\ref{eq:error}) with the measured $G$. At all 5 precisions we
 predicted the best sampled step to within one halving. The errors in
 the longest horizons range from \heldTmaxLo\ to \heldTmaxHi\ time units.
 Over the 14 steps the rms errors range from \heldRmsLo\ to \heldRmsHi,
-and the largest miss is \heldMax.
+and the largest miss is \heldMax. Where roundoff dominates, these misses are the scatter of
+the roundoff amplitude found in section~\ref{sec:prec}.
 
 At $k=8$ the fitted roundoff term is 97 times the truncation term at
 32 bits but less than $10^{-4}$ of it at 53 bits. At 32 bits we predict
@@ -529,8 +532,8 @@ $\lambda\Delta T(4+\gamma)/(4\ln2)$ bits. Suppose that we double the
 double-precision horizon at the long-time exponent \lamBen. Then each
 time unit takes about \costFactor\ times as many steps and the whole run about
 \costTotal\ times as many, with about \extraBits\ extra bits. Both
-estimates use $\gamma=\gammaFit$ and count steps only. Section S6 gives
-the values at the finite-window rate. In the truncation regime a tenfold
+estimates use $\gamma=\gammaFit$ and count steps only. Section S6 gives the values at the finite-window rate. Hence, the horizon
+grows as the logarithm of the effort. In the truncation regime a tenfold
 reduction in step adds $4\ln10/\lambda$ time units, about \decadeSI~s
 for 1~m rods.
 
