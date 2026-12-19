@@ -252,23 +252,33 @@ precision. The closest precedent is the undergraduate thesis of
 significand widths\DIFdelbegin \DIFdel{and
 observed that }\DIFdelend \DIFaddbegin \DIFadd{. In that thesis }\DIFaddend the wider formats follow a 113-bit solution
 for longer \DIFdelbegin \DIFdel{, but did not
-relate this time }\DIFdelend \DIFaddbegin \DIFadd{and an 11-bit run stays constant. However, the relation }\DIFaddend to the
-Lyapunov exponent \DIFdelbegin \DIFdel{. However, in our experience,
+relate this time to the Lyapunov exponent. However, in our experience,
 students who simulate a double pendulum are seldom asked how long their result
 can be believed, and the informal checks they apply, such as watching the
 energy, cannot answer this question.
-}\DIFdelend \DIFaddbegin \DIFadd{is left open.
-}\DIFaddend 
+}%DIFDELCMD < 
 
-\DIFdelbegin \DIFdel{This work began as our final project in an undergraduate course on numerical
+%DIFDELCMD < %%%
+\DIFdel{This work began as our final project in an undergraduate course on numerical
 analysis. We simulated identical double pendulums with different steps and
 different floating-point formats and watched the trajectories separate. We noted
 that a step ten times smaller, at ten times the cost, added only five to ten
-seconds of agreement, which prompted this paper.
-Here we redo the project with a
+seconds of agreement, which prompted this paper. Here we redo the
+project with a
 controlled design, explain that observation, and show that the numerical error
-measures the Lyapunov exponent, so the explanation is quantitative. }\DIFdelend \DIFaddbegin \DIFadd{In Math~165 at Harvey Mudd College we put these comparisons in one
-program. Students vary the step $2^{-k}$ and the significand width separately.
+measures the Lyapunov exponent , so the explanation is quantitative}\DIFdelend \DIFaddbegin \DIFadd{and an 11-bit run stays constant. However, the relation to the
+Lyapunov exponent is left open}\DIFaddend .
+
+We \DIFdelbegin \DIFdel{believe the project is useful to physics education at the advanced
+undergraduate level in three ways.
+First, it gives students a concrete meaning
+for the Lyapunov exponent in terms of something they control. Second, it
+separates truncation error from roundoff error, which are usually taught
+together and rarely distinguished in practice. Finally, it corrects two common
+beliefs, that a smaller step always gives a better answer and that conservation
+of energy certifies a trajectory.
+}\DIFdelend \DIFaddbegin \DIFadd{contribute the controlled comparison in one undergraduate project, which
+we carried out in Math~165 at Harvey Mudd College. Students vary the step $2^{-k}$ and the significand width separately.
 They compare both fitted slopes with the growth of an independently
 introduced perturbation and use the 2 sweeps to predict a third. They
 also check how far the lower bob can stray
@@ -276,18 +286,7 @@ at nearly constant energy. Section~\ref{sec:class} gives a shorter project.
 We refer to the supplementary note by its sections S1 to S6.
 }\DIFaddend 
 
-\DIFdelbegin \DIFdel{We believe the project is useful to physics education at the advanced
-undergraduate level in three ways. First, it gives students a concrete meaning
-for the Lyapunov exponent in terms of something they control.
-Second, it
-separates truncation error from roundoff error, which are usually taught
-together and rarely distinguished in practice. Finally, it corrects two common
-beliefs, that a smaller step always gives a better answer and that conservation
-of energy certifies a trajectory.
-}%DIFDELCMD < 
-
-%DIFDELCMD < %%%
-\DIFdelend \section{The project}
+\section{The project}
 
 \subsection{Model}
 
@@ -450,15 +449,15 @@ earliest terms:
 %DIFDELCMD < \label{eq:error}%%%
 }\end{displaymath}%DIFAUXCMD
 \DIFdelend \DIFaddbegin \DIFadd{by $G(t)/G(t_j)$,
-where $G$ measures the growth of a perturbation of the release. Take
+where $G(t)$ is the factor by which a small perturbation of the release has
+grown by time $t$. Take
 $G=e^{\lambda t}$ for now. If the coefficient $c$ in the projected truncation
 error $ch^5$ varies slowly over the first few growth times, these errors add
 coherently. Factoring out $e^{\lambda t}$ leaves
 }\begin{equation*}
 \DIFadd{ch^5\sum_{j\ge1}e^{-\lambda jh}\approx\frac{c}{\lambda}\,h^4 .
 }\end{equation*}\DIFaddend 
-\DIFdelbegin \DIFdel{The first term comes from $1/h$ truncation
-errors of size $h^5$ per unit time. The
+\DIFdelbegin \DIFdel{The first term comes from $1/h$ truncation errors of size $h^5$ per unit time . The
 second comes from $1/h$ rounding errors of size $2^{-p}$ per unit time,
 where
 }\DIFdelend \DIFaddbegin \DIFadd{Third, we treat roundoff as independent kicks of mean zero and standard
@@ -729,8 +728,8 @@ range of MPFR is never approached. At first the }\DIFdelend \DIFaddbegin \DIFadd
 The }\DIFaddend velocity $\omega_1$ falls by \DIFdelbegin \DIFdel{exactly }\DIFdelend $h$ per step \DIFdelbegin \DIFdel{for 2048 steps. At $t=\tfrac12$ }\DIFdelend \DIFaddbegin \DIFadd{until }\DIFaddend it reaches $-\tfrac12$
 \DIFdelbegin \DIFdel{,
 where round-to-even freezes the velocity because $h$ is half a unit in the last
-place of }\DIFdelend \DIFaddbegin \DIFadd{after 2048 steps. There the sum $-\tfrac12-2^{-12}$ lies midway between 2
-neighbouring 11-bit numbers, so the tie goes to the even significand and
+place of }\DIFdelend \DIFaddbegin \DIFadd{after 2048 steps. There the sum $-\tfrac12-2^{-12}$ lies midway between the neighbouring 11-bit numbers $-1024\times2^{-11}$ and
+$-1025\times2^{-11}$, so the tie goes to the even significand and
 }\DIFaddend $\omega_1$ \DIFdelbegin \DIFdel{. The increment to the angle is
 then $h\,|\omega_1|=2^{-13}$
 for ever}\DIFdelend \DIFaddbegin \DIFadd{stays at $-\tfrac12$. The proposed change in $\theta_1$ is
@@ -954,59 +953,65 @@ be nearer }%DIFDELCMD < \costFactorFT%%%
 \DIFdel{, but in both cases the }\DIFdelend \DIFaddbegin \DIFadd{extra bits. Both
 estimates use $\gamma=\gammaFit$ and count steps only. Section S6 gives the values at the finite-window rate. Hence, the }\DIFaddend horizon
 grows as the logarithm of the effort. In \DIFdelbegin \DIFdel{everyday units, the long-time exponent is
-$\lambda=\lamSI$~s$^{-1}$ for one-metre rods, so reducing the step tenfold
-adds
+$\lambda=\lamSI$~s
+$^{-1}$ for one-metre rods, so reducing the step tenfold adds
 $4\ln10/\lambda\approx\decadeSI$~s (}%DIFDELCMD < \decadeSIFT%%%
 \DIFdel{~s at the finite-time rate), as
-we saw in our first runs.
-}%DIFDELCMD < 
+we saw in our first runs. }%DIFDELCMD < 
 
 %DIFDELCMD < %%%
-\DIFdel{A method of order $n$ replaces 4 by $n$, and we verified that the error of
-forward Euler at fixed time scales as $h^{\ordEuler}$ and that of the explicit
-midpoint rule as $h^{\ordMid}$. Forward Euler with $h=2^{-16}$ has a horizon of
-only }%DIFDELCMD < \TEulerFine%%%
-\DIFdel{\ time units, shorter than the }%DIFDELCMD < \TRKcoarse%%%
+\DIFdel{A method of order $n$ replaces 4 by $n$, and we verified that the error of forward Euler at fixed time
+scales as $h^{\ordEuler}$ and that of the explicit
+midpoint rule as $h^{\ordMid}$. Forward Euler with $h=2^{-16}$ has a horizon of only }%DIFDELCMD < \TEulerFine%%%
+\DIFdel{\ }\DIFdelend \DIFaddbegin \DIFadd{the truncation regime a tenfold
+reduction in step adds $4\ln10/\lambda$ }\DIFaddend time units, \DIFdelbegin \DIFdel{shorter than the }%DIFDELCMD < \TRKcoarse%%%
 \DIFdel{\ of RK4 with
 $h=2^{-4}$, and its horizons all fall inside the slow start of the motion, so
-its slope against $k$ does not give $\lambda$. Hence, for chaotic problems the
-gain from a high-order method is larger than usual}\DIFdelend \DIFaddbegin \DIFadd{the truncation regime a tenfold
-reduction in step adds $4\ln10/\lambda$ time units, about }\decadeSI\DIFadd{~s
-for 1~m rods}\DIFaddend .
+its slope against $k$ does not give $\lambda$. Hence, for chaotic problems the gain from a high-order method is larger than usual.
+}\DIFdelend \DIFaddbegin \DIFadd{about }\decadeSI\DIFadd{~s
+for 1~m rods.
+}\DIFaddend 
 
 \subsection{What survives the horizon}
 
-\DIFdelbegin \DIFdel{Loss of trajectory agreement need not imply loss of statistical accuracy.
-Shadowing studies~\mbox{%DIFAUXCMD
+\DIFdelbegin \DIFdel{Loss of trajectory agreement need not imply loss of statistical accuracy. Shadowing studies~\mbox{%DIFAUXCMD
 \cite{hammel1987,hammel1988,grebogi1990,sauer1997,hayes2004}
 }\hskip0pt%DIFAUXCMD
-motivate this distinction, but do not establish it for this pendulum. As a
-check on one observable, we computed the time-averaged }\DIFdelend \DIFaddbegin \DIFadd{Can 2 runs agree on a time average after they part? We averaged the }\DIFaddend kinetic energy over \DIFaddbegin \DIFadd{every step of an RK4 run
-with $h=2^{-7}$ and }\DIFaddend $10^4$ time units\DIFdelbegin \DIFdel{in single and double precision}\DIFdelend \DIFaddbegin \DIFadd{. In units of $mgl$ the average is
+motivate this distinction, but do not establish it for this pendulum.
+As a check on one observable, we computed the time-averaged kinetic energy over
+}\DIFdelend \DIFaddbegin \DIFadd{Can 2 runs agree on a time average after they part? We averaged the kinetic energy over every step of an RK4 run
+with $h=2^{-7}$ and }\DIFaddend $10^4$ \DIFdelbegin \DIFdel{time units in single and double precision. The trajectories separate
+after about fifty time units, but the averages are 1.357 and 1.358. This
+agreement does not establish the accuracy of other averages or of the long-time Lyapunov exponent.
+}\DIFdelend \DIFaddbegin \DIFadd{time units. In units of $mgl$ the average is
 $\keSingle\pm\keSingleSE$ in single precision and $\keDouble\pm\keDoubleSE$ in
 double precision, where the standard errors are from 10 blocks of 1000 time
-units. Yet the 2 trajectories part after about 50 time units}\DIFaddend . \DIFdelbegin \DIFdel{The trajectories separate
-after about fifty time units, but the averages are 1.357 and 1.358. This agreement does not establish the accuracy of other averages or of the long-time Lyapunov exponent}\DIFdelend \DIFaddbegin \DIFadd{This is an
+units. Yet the 2 trajectories part after about 50 time units. This is an
 example of agreement and not a test of it, and Qin and
 Liao~\mbox{%DIFAUXCMD
 \cite{qin2024} }\hskip0pt%DIFAUXCMD
 study how numerical noise can change the statistics of a
-chaotic system}\DIFaddend .
+chaotic system.
+}\DIFaddend 
 
-\subsection{Running the project\DIFdelbegin \DIFdel{with a class}\DIFdelend }
-\DIFaddbegin \label{sec:class}
-\DIFaddend 
+\DIFdelbegin \subsection{\DIFdel{Running the project with a class}}
+%DIFAUXCMD
+\addtocounter{subsection}{-1}%DIFAUXCMD
+%DIFDELCMD < 
 
-\DIFdelbegin \DIFdel{The program is the usual }\DIFdelend \DIFaddbegin \DIFadd{Only the 2 of us have carried out the project. We suggest it for a
+%DIFDELCMD < %%%
+\DIFdel{The program is the usual }\DIFdelend \DIFaddbegin \subsection{\DIFadd{Running the project}}
+\label{sec:class}
+
+\DIFadd{Only the 2 of us have carried out the project. We suggest it for a
 computational physics course or the numerical part of a mechanics course.
-Students should have programmed }\DIFaddend RK4 \DIFdelbegin \DIFdel{with the number type changed, and apart from the two finest reference runs everything reported here finishes in minutes on a laptop.
-In the natural sequence we followed, students first overlay animations
-of runs that differ in step or precision and see them separate. Then, they plot
-the separation on a logarithmic scale and find straight lines, fit }\DIFdelend \DIFaddbegin \DIFadd{for a system of equations and know how
+Students should have programmed }\DIFaddend RK4 \DIFdelbegin \DIFdel{with the number type changed, and apart from the two finest reference runseverything reported here finishes in minutes on a
+laptop.In the natural sequence we followed, students first overlay animations
+of runs that differ in step or precision and see them separate.Then, they plot
+the separation on a logarithmic scale and find straight lines, fit the horizons, and compare the resulting $\lambda$ with a two-trajectory estimate.
+Students without a }\DIFdelend \DIFaddbegin \DIFadd{for a system of equations and know how
 to make a logarithmic plot and fit a straight line. To derive
-equation~(\ref{eq:error}) they also need the local error of RK4 and }\DIFaddend the \DIFdelbegin \DIFdel{horizons, and compare the resulting $\lambda$ with a two-trajectory estimate .
-Students without a multiple-precision library can still carry out the third
-experiment, using }\DIFdelend \DIFaddbegin \DIFadd{sum
+equation~(\ref{eq:error}) they also need the local error of RK4 and the sum
 of a geometric series. They can quote the random-walk estimate of $\gamma$.
 }
 
@@ -1015,24 +1020,22 @@ from roundoff, test a prediction on a run left out of a fit, and explain
 why a small energy error does not certify a trajectory.
 }
 
-\DIFadd{For the short project we use }\DIFaddend double precision at \DIFdelbegin \DIFdel{the best step of }\DIFdelend \DIFaddbegin \DIFadd{$h=2^{-11}$ as a reference
-up to $t\approx100$ (}\DIFaddend table~\ref{tab:best}\DIFdelbegin \DIFdel{as
-the
-reference for single precision. A natural extension is other energies, where $\lambda$ is smaller and some orbits are regular, so the
-error grows only
-as a power of $t$. Another is a symplectic integrator, to find out whether
-preserving phase-space structure helps with prediction. A third is other
-chaotic systems, such as the Lorenz equations, for which the double-precision
-horizon can be predicted from the known exponent before it is measured}\DIFdelend \DIFaddbegin \DIFadd{). Table~\ref{tab:tasks} gives the
+\DIFadd{For the short project we use double precision at $h=2^{-11}$ as a reference
+up to $t\approx100$ (table~\ref{tab:best}). Table~\ref{tab:tasks} gives the
 tasks. In task 3, have the class fit $A$ at $k=8$ and write down the
 predictions for 7 and 9 before running either. Why does the coarser step
 give the larger miss? The students measure $G$ by perturbing the release,
-so they need neither a Jacobian nor a multiple-precision library}\DIFaddend .
+so they need neither a Jacobian nor a }\DIFaddend multiple-precision \DIFdelbegin \DIFdel{library can still carry out the third
+experiment, using double
+precision at the best step of table~\ref{tab:best} as
+the reference for single precision.
+A natural extension is other energies, where $\lambda$ is smaller and some orbits are regular, so the error grows only
+as a power of $t$. Another is a symplectic integrator, to find outwhether
+preserving phase-space structure helps with prediction. A third is other
+chaotic systems, such as the Lorenz equations, }\DIFdelend \DIFaddbegin \DIFadd{library.
+}
 
-\DIFdelbegin \section{\DIFdel{Conclusion}}
-%DIFAUXCMD
-\addtocounter{section}{-1}%DIFAUXCMD
-\DIFdelend \DIFaddbegin \begin{table}[t]
+\begin{table}[t]
 \centering
 \caption{\DIFaddFL{The short route with hardware arithmetic. The results of tasks 2 to 5, of
 the energy check and of the control are those of }\texttt{\DIFaddFL{classroom.py}}\DIFaddFL{, and
@@ -1049,7 +1052,8 @@ the runs separate? }& \DIFaddFL{The time depends on the tolerance.}\\
 \DIFaddFL{How well does $Ah^4G$ predict the next 2 runs? }&
 \DIFaddFL{At $k=9$ we get 85.25 against 84.875. At 7 we get 67.25 against 71.25.}\\
 \DIFaddFL{4. Fit $T$ against $k$ in double precision }& \DIFaddFL{How much does the fitted
-interval matter? }& \DIFaddFL{$\lambda=\classLam$ for $4\le k\le9$ and
+interval matter? }& \DIFaddFL{$\lambda=\classLam$ }\DIFaddendFL for \DIFdelbeginFL \DIFdelFL{which the double-precision
+horizon can be predicted from the known exponent before it is measured. }\DIFdelendFL \DIFaddbeginFL \DIFaddFL{$4\le k\le9$ and
 }\classLamFine\DIFaddFL{\ for $7\le k\le9$.}\\
 \DIFaddFL{5a. Vary $h$ in single precision }& \DIFaddFL{How sharply is the optimum
 defined? }& \DIFaddFL{$T$ ranges from }\classFlatLo\DIFaddFL{\ to }\classFlatHi\DIFaddFL{\ for $5\le k\le11$.}\\
@@ -1070,10 +1074,8 @@ $t^{\regPower}$. No crossing by 1000.}\\
 \end{table}
 \DIFaddend 
 
-\DIFdelbegin \DIFdel{While numerical error grows approximately exponentially, }\DIFdelend \DIFaddbegin \DIFadd{In task 5c the script and our 24-bit program do the same operations in
-}\DIFaddend the \DIFdelbegin \DIFdel{accuracy horizon
-depends logarithmically on the effective amplitude of that error.For the double pendulum
-integrated by }\DIFdelend \DIFaddbegin \DIFadd{same order. Why do they give different horizons? We compared NumPy's
+\DIFaddbegin \DIFadd{In task 5c the script and our 24-bit program do the same operations in
+the same order. Why do they give different horizons? We compared NumPy's
 single-precision sine and cosine with the same functions evaluated in double
 precision and rounded to single. On a sample of angles the results differed
 }\classMismatch\DIFadd{\% of the time (section S6). With the second choice the
@@ -1087,45 +1089,47 @@ horizons at that precision, and account for the residuals. The 135 main runs tak
 about 3 hours on one core.
 }
 
-\section{\DIFadd{Conclusion}}
+\DIFaddend \section{Conclusion}
 
-\DIFadd{For }\DIFaddend RK4 \DIFdelbegin \DIFdel{, that time increases by $4\ln2/\lambda$ per halving of the step and
-by $\ln2/\lambda$ per bit of precision , up to a ceiling set by
-whichever source of error is
-larger.In double precision , the ceiling is about
-}\DIFdelend \DIFaddbegin \DIFadd{and a horizontal release from rest, the best double-precision
-step we tried kept the lower bob within $10^{-2}$ rod lengths of the
-reference for }\DIFaddend \TBestDouble\ \DIFdelbegin \DIFdel{natural time units.The same measurements give the finite-time
-Lyapunov exponent of the trajectory to within a few per cent, and its }\DIFdelend \DIFaddbegin \DIFadd{time units. With truncation alone we predicted
-9 horizons to within }\omitMax\DIFadd{\ time units, leaving each step out in turn.
+\DIFdelbegin \DIFdel{While numerical error grows approximately exponentially, the accuracy horizon
+depends logarithmically on the effective amplitude of that error. For the
+double pendulum
+integrated by }\DIFdelend \DIFaddbegin \DIFadd{For }\DIFaddend RK4 \DIFdelbegin \DIFdel{, that time increases by $4\ln2/\lambda$ per halving of the step and by $\ln2/\lambda$ per bit of precision, up to a ceiling set by
+whichever source of error is larger. In double precision, }\DIFdelend \DIFaddbegin \DIFadd{and a horizontal release from rest, the best double-precision
+step we tried kept the lower bob within $10^{-2}$ rod lengths of }\DIFaddend the
+\DIFdelbegin \DIFdel{ceiling is about
+}\DIFdelend \DIFaddbegin \DIFadd{reference for }\DIFaddend \TBestDouble\DIFaddbegin \DIFadd{\ time units. With truncation alone we predicted
+9 horizons to within }\omitMax\DIFaddend \ \DIFdelbegin \DIFdel{natural time units. The same measurements give the finite-time
+Lyapunov exponent of the trajectory to within a few per cent, and its }\DIFdelend \DIFaddbegin \DIFadd{time units, leaving each step out in turn.
 With roundoff we predicted the best step to within one halving at all
-5 precisions. The constants and the scatter are for this release and method.
+5 precisions. However, the roundoff amplitude follows $2^{-p}h^{-\gamma}$
+only to within a factor of about 3, so we missed the longest horizon by up
+to }\heldTmaxHi\DIFadd{\ time units, and at 11 bits the model fails. The constants and the scatter are for this release and method.
 }
 
 \DIFadd{The fitted rate }\lamStep\DIFadd{\ describes growth over the window of the step
 sweep. Its 2 halves give }\lamStepHalfA\DIFadd{\ and }\lamStepHalfB\DIFadd{. The }\DIFaddend long-time
 \DIFdelbegin \DIFdel{value to within twenty per cent.
-Students who complete the project see that the
-system responds to truncation and roundoff as
-it responds to any other
-perturbation, and they learn to ask for how long any simulation is accurate. }\DIFdelend \DIFaddbegin \DIFadd{estimate }\lamBen\DIFadd{\ comes from a separate calculation.
+}\DIFdelend \DIFaddbegin \DIFadd{estimate }\lamBen\DIFadd{\ comes from a separate calculation.
+}
+
+\DIFaddend Students who complete the project see that the system responds to
+truncation and roundoff as it responds to any other perturbation\DIFdelbegin \DIFdel{, and they learn to ask for how long any simulation is accurate. }\DIFdelend \DIFaddbegin \DIFadd{.
 }\DIFaddend 
 
 \DIFdelbegin \DIFdel{Students who replace the right-hand side by the Lorenz equations or a driven
-pendulum in
-a chaotic regime can use the same RK4 and precision sweeps to test
+pendulum in a chaotic regime can use the same RK4 and precision sweeps to test
 for logarithmic horizon gains, with slopes set by that system's growth rate
-over the interval studied. }%DIFDELCMD < 
+over the interval studied.
+}%DIFDELCMD < 
 
 %DIFDELCMD < %%%
 \DIFdelend \section*{Acknowledgments}
 \DIFdelbegin \DIFdel{This work began as a final project in Math~165, Numerical Analysis, at Harvey
-Mudd College. }\DIFdelend Claude Code (Claude Opus 5\DIFdelbegin \DIFdel{and Claude }\DIFdelend \DIFaddbegin \DIFadd{, Claude Opus 5.5, Claude }\DIFaddend Fable 5.1 \DIFdelbegin \DIFdel{) was used to
-revise manuscript prose and assist with computational code and LaTeX editing.
-}\DIFdelend \DIFaddbegin \DIFadd{and Claude Fable
-5.2), the Claude app and }\DIFaddend OpenAI Codex (GPT-6) \DIFdelbegin \DIFdel{assisted with further revisions and
-LaTeX checks. The
-authors }\DIFdelend \DIFaddbegin \DIFadd{were used in this work. The
+Mudd College. Claude Code (Claude Opus 5 and
+}\DIFdelend \DIFaddbegin \DIFadd{Claude Code (Claude Opus 5, Claude Opus 5.5, Claude Fable 5.1 and }\DIFaddend Claude Fable
+\DIFdelbegin \DIFdel{5.1) was used to
+revise manuscript prose and assist with computational code and }\DIFdelend \DIFaddbegin \DIFadd{5.2), the Claude app and OpenAI Codex (GPT-6) were used in this work. The
 authors wrote the original programs, and the tools assisted in writing and
 debugging the analysis and figure code. The tools were also used to proofread
 the text and to revise it for clarity. For this revision
@@ -1133,8 +1137,8 @@ the tools were used to audit the code, to assist with the scripts for the new
 checks (}\texttt{\DIFadd{gbs.py}}\DIFadd{, }\texttt{\DIFadd{checks.py}}\DIFadd{, }\texttt{\DIFadd{classroom.py}}\DIFadd{,
 }\texttt{\DIFadd{extra\_runs.py}}\DIFadd{, }\texttt{\DIFadd{lyapunov\_convergence.py}} \DIFadd{and
 }\texttt{\DIFadd{single\_check.py}}\DIFadd{) and to assist with
-LaTeX editing. A review in the Claude app suggested the single-precision
-comparison of section 5.3, and the authors ran it with the final code. The authors verified all of the output of these
+}\DIFaddend LaTeX editing. \DIFdelbegin \DIFdel{OpenAI Codex (GPT-6) assisted with further revisions and LaTeX checks}\DIFdelend \DIFaddbegin \DIFadd{A review in the Claude app suggested the single-precision
+comparison of section 5.3, and the authors ran it with the final code}\DIFaddend . The authors \DIFaddbegin \DIFadd{verified all of the output of these
 tools, checked the calculations and }\DIFaddend take responsibility
 for the content and results.
 

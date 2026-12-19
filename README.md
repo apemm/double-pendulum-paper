@@ -9,7 +9,7 @@ fall 2025.
 ## Manuscript
 
 - `ejp/manuscript.pdf` and its TeX source. The paper has 16 pages, 6 figures and 3 tables.
-  TeXcount gives 4015 words including headings and captions.
+  TeXcount gives 4080 words including headings and captions.
 - `ejp/supplement.pdf` and its TeX source. Sections S1 to S6 give the checks and classroom exercise.
 - `ejp/cover_letter.pdf` and its TeX source.
 

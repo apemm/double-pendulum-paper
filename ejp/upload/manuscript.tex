@@ -88,8 +88,8 @@ significand widths. In that thesis the wider formats follow a 113-bit solution
 for longer and an 11-bit run stays constant. However, the relation to the
 Lyapunov exponent is left open.
 
-In Math~165 at Harvey Mudd College we put these comparisons in one
-program. Students vary the step $2^{-k}$ and the significand width separately.
+We contribute the controlled comparison in one undergraduate project, which
+we carried out in Math~165 at Harvey Mudd College. Students vary the step $2^{-k}$ and the significand width separately.
 They compare both fitted slopes with the growth of an independently
 introduced perturbation and use the 2 sweeps to predict a third. They
 also check how far the lower bob can stray
@@ -197,7 +197,8 @@ $\bm e_0$ and each subsequent error by the intervening Jacobians.
 We make 3 assumptions. First, the local errors have a nonzero component
 along the most unstable direction. We keep this component once it dominates.
 Second, we approximate its growth from $t_j$ to $t$ by $G(t)/G(t_j)$,
-where $G$ measures the growth of a perturbation of the release. Take
+where $G(t)$ is the factor by which a small perturbation of the release has
+grown by time $t$. Take
 $G=e^{\lambda t}$ for now. If the coefficient $c$ in the projected truncation
 error $ch^5$ varies slowly over the first few growth times, these errors add
 coherently. Factoring out $e^{\lambda t}$ leaves
@@ -386,8 +387,8 @@ At 11 bits the model fails. With $p=11$ and $h=2^{-12}$ the computed angles
 never change. Wild~\cite{wild2019} observed the same constant solution with 11
 bits and $h=10^{-4}$ and suggested underflow. Here rounding suffices.
 The velocity $\omega_1$ falls by $h$ per step until it reaches $-\tfrac12$
-after 2048 steps. There the sum $-\tfrac12-2^{-12}$ lies midway between 2
-neighbouring 11-bit numbers, so the tie goes to the even significand and
+after 2048 steps. There the sum $-\tfrac12-2^{-12}$ lies midway between the neighbouring 11-bit numbers $-1024\times2^{-11}$ and
+$-1025\times2^{-11}$, so the tie goes to the even significand and
 $\omega_1$ stays at $-\tfrac12$. The proposed change in $\theta_1$ is
 then $-2^{-13}$, a quarter of the distance to the rounding midpoint.
 The same negative increment is lost at every step. These errors cannot
@@ -626,11 +627,16 @@ step we tried kept the lower bob within $10^{-2}$ rod lengths of the
 reference for \TBestDouble\ time units. With truncation alone we predicted
 9 horizons to within \omitMax\ time units, leaving each step out in turn.
 With roundoff we predicted the best step to within one halving at all
-5 precisions. The constants and the scatter are for this release and method.
+5 precisions. However, the roundoff amplitude follows $2^{-p}h^{-\gamma}$
+only to within a factor of about 3, so we missed the longest horizon by up
+to \heldTmaxHi\ time units, and at 11 bits the model fails. The constants and the scatter are for this release and method.
 
 The fitted rate \lamStep\ describes growth over the window of the step
 sweep. Its 2 halves give \lamStepHalfA\ and \lamStepHalfB. The long-time
 estimate \lamBen\ comes from a separate calculation.
+
+Students who complete the project see that the system responds to
+truncation and roundoff as it responds to any other perturbation.
 
 \section*{Acknowledgments}
 Claude Code (Claude Opus 5, Claude Opus 5.5, Claude Fable 5.1 and Claude Fable
