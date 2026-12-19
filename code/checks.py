@@ -10,6 +10,7 @@ data/analysis.npz. Writes data/checks.json (numbers) and data/growth.npz
   growth      separation of perturbed pairs on the true orbit, for several
               directions, seen by the lower bob and by the state norm
   truncation  horizons predicted from the growth curve and one constant
+  step_heldout leave each test step out, with calibration ending at 40, 50 or 60
   rounding    the same for the precision sweeps, on each discrete orbit
   gamma       exponent of the step in the rounding amplitude
   heldout     the step sweeps at working precisions predicted from the other
@@ -49,15 +50,14 @@ def xload(kind, k, name=None):
 
 def bob_vectors(a, b, idx):
     """Difference of the lower-bob positions of two trajectories, as doubles
-    scaled by its own length (the direction), at the saved indices idx."""
+    after taking the difference at 320 bits, at the saved indices idx."""
     gmpy2.get_context().precision = 320
     out = []
     for i in idx:
         a1, a2, b1, b2 = mpfr(a[i][0]), mpfr(a[i][1]), mpfr(b[i][0]), mpfr(b[i][1])
         dx = (sin(a1) + sin(a2)) - (sin(b1) + sin(b2))
         dy = (cos(a1) + cos(a2)) - (cos(b1) + cos(b2))
-        n = gmpy2.sqrt(dx * dx + dy * dy)
-        out.append((float(dx / n), float(dy / n)) if n > 0 else (np.nan, np.nan))
+        out.append((float(dx), float(dy)))
     return np.array(out)
 
 
@@ -116,6 +116,7 @@ def main():
         "gbs_agreement_log10_max_to_160": float(np.max(ab[:n160][np.isfinite(ab[:n160])])),
         "gbs_agreement_log10_max_to_240": float(np.max(ab[np.isfinite(ab)])),
         "ref18_error_at_143": float(10 ** e18[int(143 / dt)]),
+        "ref18_error_at_last": float(10**e18[int(round(hz_g["0.01"][-1] / dt))]),
         "ref18_error_at_148": float(10 ** e18[int(148 / dt)]),
         "ref18_horizon": horizon(t, e18, 1e-2),
         "k": ks, "horizon_vs_gbs": hz_g, "change": change,
@@ -131,20 +132,26 @@ def main():
         Tk = horizon(t, err[k], 1e-2)
         m = (t >= Tk - 20) & (t < Tk)
         ratio = (err[k][m] - err[k + 1][m]) / L2
-        idx = np.flatnonzero(m)[::8]
+        idx = np.flatnonzero((t >= Tk - 20) & (t <= Tk))
         v1 = bob_vectors(trajs[k], trajs[k + 1], idx)
         v2 = bob_vectors(trajs[k + 1], trajs[k + 2] if k + 2 < runs.K_REF else ref18, idx)
-        cosang = np.abs(np.sum(v1 * v2, axis=1))
+        n1, n2 = np.linalg.norm(v1, axis=1), np.linalg.norm(v2, axis=1)
+        cosang = np.sum(v1 * v2, axis=1) / (n1 * n2)
         nested[str(k)] = {"median_log2_ratio": float(np.median(ratio)),
                           "min": float(ratio.min()), "max": float(ratio.max()),
-                          "min_abs_cos": float(np.nanmin(cosang))}
+                          "min_cos": float(np.min(cosang)), "crossing": Tk,
+                          "crossing_log2_ratio": float(np.log2(n1[-1]/n2[-1])),
+                          "crossing_cos": float(cosang[-1])}
     C["nested"] = nested
     C["nested_summary"] = {
         "median_lo": min(v["median_log2_ratio"] for v in nested.values()),
         "median_hi": max(v["median_log2_ratio"] for v in nested.values()),
         "min": min(v["min"] for v in nested.values()),
         "max": max(v["max"] for v in nested.values()),
-        "min_abs_cos": min(v["min_abs_cos"] for v in nested.values())}
+        "min_cos": min(v["min_cos"] for v in nested.values()),
+        "crossing_cos": min(v["crossing_cos"] for v in nested.values()),
+        "crossing_lo": min(v["crossing_log2_ratio"] for v in nested.values()),
+        "crossing_hi": max(v["crossing_log2_ratio"] for v in nested.values())}
 
     # ------------------------------------------------------------- growth
     growth = {}
@@ -184,6 +191,64 @@ def main():
     C["old_pair"] = {"T14": T14,
                      "max_dex_before": float(np.max(np.abs(dd[(t > 1) & (t <= T14)]))),
                      "max_dex_after": float(np.max(np.abs(dd[t > T14])))}
+
+    for k in (8, 12, 16):
+        base = load("p", runs.P_REF, k, runs.T_PREC)
+        G[f"bob_disc_k{k:02d}"] = log10_bob_distance(xload("rk4", k, "th1"), base)
+    evaluate_model(A, S, G, C)
+
+
+def refit_model(S, A):
+    """Repeat the model tests without the uncompressed trajectories."""
+    with np.load(ROOT / "data" / "growth.npz") as archive:
+        G = dict(archive)
+    C = json.loads((ROOT / "data" / "checks.json").read_text())
+    evaluate_model(A, S, G, C)
+
+
+def omit_steps(t, G, log_d, cutoff):
+    """Fit on other step sizes using only the early part of each curve."""
+    offsets = {}
+    for k in range(8, 17):
+        d = log_d[k]
+        use = (t > 30) & (t < cutoff) & (np.maximum.accumulate(d) < -3)
+        offsets[k] = float(np.median(d[use] + 4*k*L2 - G[use]))
+    tests = []
+    for k in range(9, 18):
+        a = float(np.median([v for j, v in offsets.items() if j != k]))
+        pred = first_crossing(t, G + a - 4*k*L2, LOG_EPS)
+        obs = first_crossing(t, log_d[k], LOG_EPS)
+        tests.append(dict(k=k, log10_A=a, predicted=pred, measured=obs, error=pred-obs))
+    errors = np.array([q["error"] for q in tests])
+    if not np.isfinite(errors).all():
+        raise ValueError("A held-out horizon was not observed")
+    return dict(tests=tests, max_abs=float(np.max(np.abs(errors))), rms=rms(errors))
+
+
+def early_reading(t, c, g):
+    """Issue a prediction only after five full units below threshold."""
+    hit = first_crossing(t, c, EARLY_LEVEL)
+    if not np.isfinite(hit):
+        return None
+    start = max(hit, T_WIN[0])
+    issue = start + EARLY_SPAN
+    if issue > t[-1] or np.any(c[t <= issue] >= LOG_EPS):
+        return None
+    window = (t >= start) & (t < issue)
+    a = float(np.median(c[window] - g[window]))
+    return start, issue, a, first_crossing(t, g + a, LOG_EPS)
+
+
+def evaluate_model(A, S, G, C):
+    t = G["t_main"]
+    n160, dt = len(t), t[1] - t[0]
+    hz_g = C["reference"]["horizon_vs_gbs"]
+    err = {k: G[f"g_p237_k{k:02d}"] for k in range(4, 18)}
+    T14 = horizon(t, err[14], 1e-2)
+    chaotic = [name for name in C["growth"] if name != "om1"]
+    main_err = {k: A[f"h_p237_k{k:02d}"] for k in range(8, 18)}
+    C["step_heldout"] = {str(stop): omit_steps(t, G["bob_th1"][:n160], main_err, stop)
+                         for stop in (40, 50, 60)}
 
     def net(curve, lo, hi):
         i, j = int(round(lo / dt)), int(round(hi / dt))
@@ -225,27 +290,32 @@ def main():
     tp = A["t_prec"]
     rounding, amp = {}, {}
     for k in (8, 12, 16):
-        base = load("p", runs.P_REF, k, runs.T_PREC)
-        gk = log10_bob_distance(xload("rk4", k, "th1"), base)
-        G[f"bob_disc_k{k:02d}"] = gk
-        own, follow, lead = [], [], []
-        ps_all = S["precision_sweep"][str(k)]["p"]
-        Tm = dict(zip(ps_all, S["precision_sweep"][str(k)]["horizon"]["0.01"]))
-        ps = [p for p in ps_all if np.isfinite(Tm[p]) and Tm[p] > T_WIN[0]]
-        for p in ps:
-            # The amplitude of a run is read early: over the EARLY_SPAN time
-            # units after its error first reaches EARLY_LEVEL, and not before
-            # the end of the slow start, while rounding errors are still
-            # arriving as fast as the old ones grow.
+        gk = G[f"bob_disc_k{k:02d}"]
+        own, follow, lead, ps, issued = [], [], [], [], []
+        skipped, censored = [], []
+        sweep = S["precision_sweep"][str(k)]
+        Tm = dict(zip(sweep["p"], sweep["horizon"]["0.01"]))
+        for p in sweep["p"]:
             c = A[f"p_p{p:03d}_k{k:02d}"]
-            t_early = max(first_crossing(tp, c, EARLY_LEVEL), T_WIN[0])
-            m = (tp >= t_early) & (tp < min(t_early + EARLY_SPAN, Tm[p]))
-            a = float(np.median(c[m] - gk[m]))
+            reading = early_reading(tp, c, gk)
+            if not np.isfinite(Tm[p]):
+                censored.append(p)
+                continue
+            if Tm[p] <= T_WIN[0]:
+                continue
+            if reading is None:
+                skipped.append(p)
+                continue
+            start, issue, a, predicted = reading
+            if not issue < predicted <= tp[-1]:
+                raise ValueError(f"No future prediction for k={k}, p={p}")
+            ps.append(p)
+            issued.append(issue)
             amp[(k, p)] = a
-            m2 = (tp >= t_early) & (tp < Tm[p])
+            m2 = (tp >= start) & (tp < Tm[p])
             follow.append(rms(c[m2] - gk[m2] - a))
-            own.append(first_crossing(tp, gk + a, LOG_EPS) - Tm[p])
-            lead.append(Tm[p] - t_early)
+            own.append(predicted - Tm[p])
+            lead.append(Tm[p] - issue)
         b = float(np.mean([amp[(k, p)] + p * L2 for p in ps]))
         law = [amp[(k, p)] + p * L2 - b for p in ps]
         one = [first_crossing(tp, gk + b - p * L2, LOG_EPS) - Tm[p] for p in ps]
@@ -254,7 +324,9 @@ def main():
             "log10_amplitude": [amp[(k, p)] for p in ps],
             "follow_rms_dex_median": float(np.median(follow)), "follow_rms_dex_max": float(np.max(follow)),
             "own_amplitude_miss": own, "own_rms": rms(own), "own_max": float(np.max(np.abs(own))),
-            "lead_time": lead,
+            "lead_time": lead, "issue_time": issued,
+            "incomplete_window_p": skipped, "censored_p": censored,
+            "one_censored_p": [p for p, e in zip(ps, one) if not np.isfinite(e)],
             "law_scatter_dex": float(np.std(law, ddof=1)), "law_max_dex": float(np.max(np.abs(law))),
             "one_constant_miss": one, "one_rms": rms(np.array(one)[np.isfinite(one)]),
             "one_max": float(np.nanmax(np.abs(one))),
@@ -280,6 +352,7 @@ def main():
         "n_runs": sum(len(v["p"]) for v in R),
         "law_scatter_lo": min(v["law_scatter_dex"] for v in R), "law_scatter_hi": max(v["law_scatter_dex"] for v in R),
         "one_rms_lo": min(v["one_rms"] for v in R), "one_rms_hi": max(v["one_rms"] for v in R),
+        "one_n": sum(len(v["p"]) - len(v["one_censored_p"]) for v in R),
         "one_max": max(v["one_max"] for v in R)}
 
     # -------------------------------------------------------------- gamma
@@ -291,11 +364,13 @@ def main():
 
     pairs = [(k, p) for k in (8, 12, 16) for p in P_CAL if (k, p) in amp]
     b0, gam, sc = fit_gamma(pairs)
+    factors = [10**abs(amp[k, p] + p*L2 - b0 - gam*k*L2) for k, p in pairs]
     two = {}
     for ka, kb in ((8, 12), (12, 16), (8, 16)):
         g2 = [(amp[(kb, p)] - amp[(ka, p)]) / ((kb - ka) * L2) for p in P_CAL if (ka, p) in amp and (kb, p) in amp]
         two[f"{ka}_{kb}"] = {"min": float(min(g2)), "max": float(max(g2)), "median": float(np.median(g2))}
     C["gamma"] = {"gamma": gam, "log10_B": b0, "scatter_dex": sc, "n": len(pairs), "two_step": two,
+                  "above_three": int(np.sum(np.array(factors) > 3)), "max_factor": float(max(factors)),
                   "two_step_min": min(v["min"] for v in two.values()),
                   "two_step_max": max(v["max"] for v in two.values())}
 
@@ -322,6 +397,7 @@ def main():
         i, j = int(np.nanargmax(pr)), int(np.nanargmax(meas))
         held[str(p)] = {
             "gamma": g, "log10_B": b, "predicted": pr.tolist(), "predicted_quadrature": pq.tolist(),
+            "best_k_ties": kk[pr == pr[i]].tolist(), "quad_best_k": int(kk[np.nanargmax(pq)]),
             "pred_best_k": int(kk[i]), "pred_Tmax": float(pr[i]),
             "meas_best_k": int(kk[j]), "meas_Tmax": float(meas[j]),
             "rms": rms(pr - meas), "max": float(np.max(np.abs(pr - meas))),
@@ -343,13 +419,16 @@ def main():
         "sum_vs_quadrature_max": quad_diff}
 
     # --------------------------------------------------------- thresholds
-    thr = {"step": S["fits"]["step_by_threshold"], "precision": {}}
+    thr = {"step": S["fits"]["step_by_threshold"], "precision": {}, "precision_fixed": {}}
     for kfix, d in S["precision_sweep"].items():
         p = np.array(d["p"])
         thr["precision"][kfix] = {}
+        thr["precision_fixed"][kfix] = {}
+        fixed = np.isin(p, S["fits"]["precision_by_k"][kfix]["p_used"])
         for th, Tp in d["horizon"].items():
             Tp = np.array(Tp, float)
             m = np.isfinite(Tp) & (Tp > T_WIN[0]) & (Tp <= T_WIN[1])
+            thr["precision_fixed"][kfix][th] = LN2 / linfit(p[fixed], Tp[fixed])[0]
             thr["precision"][kfix][th] = LN2 / linfit(p[m], Tp[m])[0] if m.sum() > 2 else float("nan")
     allp = [v for d in thr["precision"].values() for v in d.values() if np.isfinite(v)]
     thr["precision_lo"], thr["precision_hi"] = min(allp), max(allp)
@@ -376,6 +455,10 @@ def main():
                      "halfB": net(b, Tk[(k >= 12) & (k <= 16)].min(), Tk[(k >= 12) & (k <= 16)].max())}
     win["precision_discrete_k12"] = net(G["bob_disc_k12"], Tp12[pm].min(), Tp12[pm].max())
     C["windows"] = win
+    C["direct_by_threshold"] = {}
+    for th, values in S["step_sweep"]["horizon"].items():
+        lo, hi = np.array(values)[sel][[0, -1]]
+        C["direct_by_threshold"][th] = {name: net(G[f"bob_{name}"], lo, hi) for name in chaotic}
 
     np.savez_compressed(ROOT / "data" / "growth.npz", **G)
     (ROOT / "data" / "checks.json").write_text(json.dumps(C, indent=1))
@@ -386,7 +469,7 @@ def main():
     print(json.dumps(show, indent=1))
     for p, v in held.items():
         print(p, {a: (round(b, 2) if isinstance(b, float) else b) for a, b in v.items() if "predicted" not in a})
-    print(json.dumps(nested, indent=1))
+    print(json.dumps(C["nested"], indent=1))
 
 
 if __name__ == "__main__":

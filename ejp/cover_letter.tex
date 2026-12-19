@@ -13,36 +13,30 @@ pendulum: a student computational project'', for consideration as a Paper in
 the Mechanics section of \emph{European Journal of Physics}. Our response to
 the 3 referees and a copy with the changes marked accompany it.
 
-For how long does a fixed-step simulation of a double pendulum follow the true
-motion? In our project the floating-point precision is a parameter of the
-program, so the step and the precision vary independently and we measure the
-errors of truncation and of roundoff separately. Students start from the usual
-law of exponential error growth, test the assumptions behind it, and find where
-it holds and where it fails. We began the project in our undergraduate
-numerical analysis course, and it fits the journal's interest in original
-students' computational physics projects.
+We began this project in our undergraduate numerical analysis course.
+A step 10 times smaller gave us only 5 to 10 more seconds of agreement
+between 2 simulations. The logarithmic law explains why the gain is small.
+The harder question is how much time a particular step buys us.
 
-\textbf{Intended level.} We wrote for advanced undergraduates in physics or
-applied mathematics who know the fourth-order Runge--Kutta method, the idea of
-a floating-point number, and the definition of a Lyapunov exponent.
+In the revised project students predict the horizons at 2 steps before
+running either. They measure the growth of a perturbation and fit one
+constant at a third step. In the full calculation we left out each of 9
+steps in turn. The measured horizons ranged from 85 to 148 time units
+and the largest prediction error was 0.2. We also checked the reference
+by a second integration method and corrected the calculation of the best
+step.
 
-\textbf{Usefulness to physics education.} Students measure the growth of a
-perturbation and use it to predict when a run fails. They find that the slope
-of the horizon against the step is a growth rate over a finite window, which
-here lies above the Lyapunov exponent. They also see why a smaller step can
-shorten the horizon, and why a small energy error does not certify a
-trajectory. Only the 2 authors have carried out the project so far, and no
-class has done it, so the manuscript says this and gives a table of tasks, a
-route that needs only single and double precision, and measured run times.
+We suggest the short project for advanced undergraduates who have programmed
+RK4 in a mechanics or computational physics course. It uses single and
+double precision. Table 3 gives the exercise and the supplementary note
+gives the plots. We have tried it ourselves but have yet to use it in class.
 
-\textbf{Relation to previous work in the journal.} D'Alessio, \emph{Eur.\ J.\
-Phys.}\ \textbf{44} (2023) 015002, treats the double pendulum analytically,
-numerically and experimentally and computes its Lyapunov spectrum. That paper
-and the earlier pedagogical literature use the numerical method as a tool. We
-take the dynamics as given and ask how far the method can be trusted, so the 2
-papers complement each other.
+D'Alessio, \emph{Eur.\ J.\ Phys.}\ \textbf{44} (2023) 015002, computes
+the Lyapunov spectrum of the double pendulum. Our students compare the
+long-time exponent with the growth rates they infer from their own
+simulations and see why the two can differ.
 
-By TeXcount the manuscript has 4698 words including headings and captions,
+By TeXcount the manuscript has 3970 words including headings and captions,
 and it has 6 figures and 3 tables. We supply a supplementary note, the code,
 the data and 2 animations as supplementary material. The work is original, has
 not been published, and is not under consideration elsewhere. Both authors

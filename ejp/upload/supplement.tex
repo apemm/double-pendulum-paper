@@ -31,15 +31,12 @@ are in the \texttt{code} folder of the supplementary material.
 
 How far can the reference be trusted? Write the position of the lower bob at a
 fixed time as $\bm r_h=\bm r+\bm C(t)h^4+O(h^5)$. Then
-$\bm r_h-\bm r_{h/2}\approx\tfrac{15}{16}\bm C h^4$. So the difference of 2
-runs at nested steps is $\tfrac{15}{16}$ of the error of the coarser one, and
-these differences should fall by $2^4$ per halving and keep their direction.
-They do. Write $\delta_k$ for the error of the run with step $2^{-k}$, read
-against the second reference described below. Over the 20 time units before
-each horizon, for $10\le k\le16$, the median of
-$\log_2(\delta_k/\delta_{k+1})$ lies between \nestedLo\ and \nestedHi, and
-successive vector differences of runs at nested steps are parallel to within
-a cosine of \nestedCos.
+$\bm D_k=\bm r_h-\bm r_{h/2}\approx(15/16)\bm C h^4$ for $h=2^{-k}$.
+At the $10^{-2}$ crossing of the coarsest of each triple we compared
+$\bm D_k$ with $\bm D_{k+1}$ at the same time. For $10\le k\le16$,
+$\log_2(\|\bm D_k\|/\|\bm D_{k+1}\|)$ ranges from \crossLo\ to
+\crossHi. The smallest cosine of the angle between them is \nestedCos.
+Including all samples in the preceding 20 time units lowers it to 0.979.
 
 We also checked the reference by a different method. We integrated the same
 release with an extrapolated midpoint rule~\cite{hairer1993}
@@ -47,56 +44,62 @@ release with an extrapolated midpoint rule~\cite{hairer1993}
 midpoint rule with $2,4,\dots,32$ substeps, and the 16 results are
 extrapolated to zero substep in powers of the substep squared, which gives
 order 32. The arithmetic has 320 bits. A run with $H=2^{-7}$ agrees
-with it to $\refAgree$ up to $t=160$. Against this second reference
-every horizon for $k\le16$ is unchanged at all 4 thresholds, and those for
-$k=17$ change by at most \refChange. The 70 runs of the third experiment are
-read against the same RK4 reference. Against the second reference their
-horizons at $\epsilon=10^{-2}$ are all unchanged (the largest change is
-\mixedChange), so every entry of table 2 stands. Under fourth-order scaling the error of the reference is
-$2^{-8}=0.39\%$ of the error of the run with $k=16$ and $2^{-4}=6.25\%$ of
-that with $k=17$. We measured this. While a run is below the threshold, its
-distance from the RK4 reference and its distance from the second reference
-differ by at most \fracSixteen\% for $k=16$ and \fracSeventeen\% for $k=17$.
-By the same comparison the RK4 reference
-with $k=18$ reaches $d=10^{-2}$ only at $t=\refHorizon$. Its error is
-$\refErrLate$ at $t=148$, the latest horizon that we read against it at
-$\epsilon=10^{-2}$. These numbers are in \texttt{data/checks.json} under
-\texttt{reference} and \texttt{nested}, from \texttt{checks.py}.
+with it to $\refAgree$ up to $t=160$. Against this reference the median
+order from the errors of successive runs over the 20 units before each
+crossing ranges from \nestedLo\ to \nestedHi. At fourth order the
+$k=18$ reference error should be 0.39\% of the error for $k=16$ and
+6.25\% for $k=17$. Before the crossings, for $t>5$, changing references
+changes the measured distance by at most \fracSixteen\% and
+\fracSeventeen\%, respectively.
+
+At $k=17$ both references give $T=147.8125$. The RK4 reference then
+has error $\refErrLate$. At $10^{-6}$, $10^{-4}$ and $10^{-1}$ the new
+crossings are \refChange\ time units earlier. For $k\le16$ all 4
+thresholds give unchanged times. All 70 horizons used for table 2 also
+agree (\texttt{data/checks.json}, entries \texttt{reference} and
+\texttt{nested}).
 
 \section{Direction and observable of the perturbation}
 
 Does the growth $G$ depend on how it is measured? It hardly depends on the
 direction of the perturbation. Perturbations of $\theta_1$, of $\theta_2$, of
 $\omega_2$, of both angles with opposite signs, and of all 4 variables grow at
-one rate, which is \rateBob\ by least squares for $30<t<160$. Each perturbation
+one rate, which is \rateBob\ by least squares for $30<t\le160$. Each perturbation
 is of order $2^{-170}$, and both members of each pair are integrated with the
 extrapolation method of section S1. With opposite signs the perturbation does
 not move the lower bob at first order at the release, and by $t=1$ its
 separation is within \antiCatch\ decades of those of the perturbations of one
 variable. Only a perturbation of
-$\omega_1$ alone does not grow, since the vector field at the release is
-$(0,0,-1,0)$ and such a perturbation is a shift in time.
+$\omega_1$ alone is tangent to the orbit at release, since the vector
+field there is $(0,0,-1,0)$. To first order it shifts time.
 
 However, $G$ does depend on the observable. The Euclidean norm of the state
-difference grows at the same rate (\rateState). For the perturbation of
+difference grows at nearly the same rate (\rateState). For the perturbation of
 $\theta_1$ the lower-bob separation lies a median of \bobBelow\ decades below it, with dips of up to \bobDip\
-decades. With the state norm as $G$, the largest miss of the predicted
-horizons for $k\ge9$ is \predMaxState\ time units, against \predMax\ with the
-lower-bob separation. So $G$ must be measured with the observable that defines
-the horizon.
+decades. To fit $A$, take the median of $\log_{10}[d/(h^4G)]$ at each
+$k=8,\ldots,16$, then the median over steps. For the collapse we use
+$30<t<123.625$ up to the first crossing of $10^{-3}$ at each step and
+measure $d$ against the extrapolated reference. With this common fit the
+largest horizon error for $9\le k\le17$ is \predMaxState\ time units for
+the state norm and \predMax\ for the lower bob.
+
+For the prediction in section 4.1 we use the RK4 reference, end the fit
+at 50 and omit the step being predicted. For $k=9,\ldots,17$ the signed
+errors in units of $1/16$ are $-3,-1,-1,0,0,1,0,0,0$. The measurements
+of $G$ are common to all 9 predictions (\texttt{step\_heldout} in
+\texttt{data/checks.json}).
 
 \section{Windows and thresholds of the straight-line fits}
 
-Two horizons give a secant of $\ln G$ between them (section 4.1), and a line
-fitted to several horizons can give a different rate. Table~\ref{tab:win} shows how the rate from the step
-sweep depends on the window. Over $7\le k\le16$ the perturbation grows at the
-net rate \netStepWin\ between the first and last horizons, and the fit gives
-\lamStep. For $7\le k\le11$ the fit gives \lamStepHalfA\ where $G$ grows at
-\netHalfA, and for $12\le k\le16$ it gives \lamStepHalfB\ where $G$ grows at
-\netHalfB. The first pair differs since $d=aG$ does not yet hold at $k=7$ and
-8, where the error of RK4 does not scale as $h^4$. For $9\le k\le16$ the fit
-gives \lamStepNine. Across the thresholds $10^{-6}$, $10^{-4}$, $10^{-2}$ and
-$10^{-1}$ the fit over $7\le k\le16$ gives \lamStepThrLo\ to \lamStepThrHi.
+For $7\le k\le16$ we compared the fit with the net growth of $G$ between
+the first and last recorded horizons. In order of increasing tolerance
+($10^{-6},10^{-4},10^{-2},10^{-1}$), the fitted rates are
+$0.397,0.385,0.352,0.350$. The secant rates are
+$0.412,0.341,0.328,0.343$ for each of the 5 directions to 3 decimal places.
+At $10^{-2}$ the fits on $7\le k\le11$ and $12\le k\le16$ give
+\lamStepHalfA\ and \lamStepHalfB, against \netHalfA\ and \netHalfB\ for
+the secants. The first half includes the 2 steps where the $h^4$ law is
+less accurate. Table~\ref{tab:win} gives other windows.
 
 \begin{table}[h]
 \centering
@@ -114,19 +117,14 @@ $k_{\min}$ & 13 & 14 & 15 & 16 & 17\\
 \end{tabular}
 \end{table}
 
-For the precision sweep, each fit uses the precisions whose horizons lie
-between $t=\slowStart$ and 160. These are $20\le p\le64$ at $h=2^{-8}$,
-$24\le p\le80$ at $h=2^{-12}$ and $28\le p\le80$ at $h=2^{-16}$. At
-$h=2^{-12}$ the fitted span is one where $G$ grows at \netPrecWin, and the
-scatter of the roundoff amplitudes adds to the slope. Over the 3 steps and the
-4 thresholds $\lambda$ ranges from \lamPrecThrLo\ to \lamPrecThrHi. If we add
-$p=96$ at $h=2^{-12}$, whose horizon of 219 follows a long plateau of $G$,
-then the fit gives $\lamPrecLong\pm\lamPrecLongSE$.
-Table~\ref{tab:pwin} gives the rate for other windows in $p$ at each step, and
-it ranges from \precWinLo\ to \precWinHi. The windows with $p_{\max}=80$ and
-96 include horizons beyond $t=160$. Estimates of $\gamma$ from
-2 steps at one precision range from \gammaTwoLo\ to \gammaTwoHi, so 2 steps do
-not determine it.
+At each threshold we select precisions with $30<T\le160$. At $10^{-2}$
+the ranges are 20 to 64, 24 to 80 and 28 to 80 bits for $k=8,12,16$,
+respectively. At $k=12$ the secant rate on the discrete orbit is
+\netPrecWin. Across steps and thresholds the fitted rates range from
+\lamPrecThrLo\ to \lamPrecThrHi. Keeping the $10^{-2}$ precision sets
+at every threshold gives 0.29 to 0.35. At $k=12$, adding $p=96$ with
+$T=219$ gives $\lamPrecLong\pm\lamPrecLongSE$ at $10^{-2}$.
+Table~\ref{tab:pwin} includes windows extending past $t=160$.
 
 \begin{table}[h]
 \centering
@@ -155,15 +153,15 @@ stages rounds to $-2^{-12}$, so $\omega_1$ falls by $h$ per step. After 2048
 steps $\omega_1=-1024\times2^{-11}=-\tfrac12$. Then the next 11-bit number is
 $-1025\times2^{-11}$, and the sum $-\tfrac12-2^{-12}$ lies midway between the
 2. So the tie goes to the even significand 1024, and $\omega_1$ stays at
-$-\tfrac12$. From then on the increment to $\theta_1$ is $2^{-13}$ at every
-step, a quarter of the $2^{-11}$ that would change $\theta_1$.
+$-\tfrac12$. Each proposed angle change is then $-2^{-13}$, a quarter
+of a half-ulp. Even a change of $-2^{-11}$ would round back to the even
+significand 1608.
 
-With the same 11 bits and $h=2^{-8}$ the increment first exceeds $2^{-11}$ at
-$t=0.129$ and the pendulum falls. In general the velocity freezes at
-$2^{p-k}$ and the angle needs $|\omega_1|>2^{k-p}$. At the 6 precisions 10,
-11, 12, 13, 14 and 16 the angles stayed constant with $h=2^{-p-1}$ and moved
-with $h=2^{-p+1}$ and $2^{-p+2}$. At $h=2^{-p}$ the increment is itself a tie,
-so the outcome depends on the last bit of $\pi/2$. The values above are in
+At $h=2^{-8}$ the first change occurs at step 33 ($t=0.129$). The step
+starts at $\omega_1=-1/8$ and the stage velocities carry the update past
+the midpoint. For $p=10,11,12,13,14,16$ the angles stayed fixed at
+$h=2^{-p-1}$ and moved at $h=2^{-p+1}$ and $2^{-p+2}$. At $h=2^{-p}$
+the tie depends on the last bit of the stored $\pi/2$. See
 \texttt{data/lowprec.json} and \texttt{data/stall\_grid.json}, from
 \texttt{lowprec\_check.py} and \texttt{stall\_grid.py}.
 
@@ -181,15 +179,17 @@ $2\times10^4$ time units this gives $\lambda=\lamBen$, and the mean of its
 Is this value converged? Runs with $h=2^{-7}$ and $2^{-8}$ and distances
 $10^{-6}$, $10^{-8}$ and $10^{-10}$ give \lamConvHalfLo\ to \lamConvHalfHi\
 after $2\times10^4$ time units and \lamConvLo\ to \lamConvHi\ after
-$4\times10^4$ (\texttt{lyapunov\_convergence.py}). Figure~\ref{fig:ben} shows
-the running estimate. After about 70 time units the computed fiducial orbit
-has left the true one, so this is the exponent of a computed orbit. A
-computed orbit of a chaotic system can stay close to some true orbit for a
-long time~\cite{hammel1987,sauer1997}, and we assume that its exponent is
-that of a typical true orbit on the same energy surface. We also ran \nEns\ other releases from rest
-with $E=0$, with $|\theta_1|$ drawn uniformly between $\pi/3$ and $2\pi/3$. Of
-these, \nChaotic\ are chaotic with median \lamBenEns, and \nReg\ lie on
-regular orbits.
+$4\times10^4$ (\texttt{lyapunov\_convergence.py}). The 3 distances at
+each step share a fiducial orbit. Figure~\ref{fig:ben} shows the running
+estimate. After about 70 time units the computed orbit has left the
+specified trajectory. We assume its exponent is typical of chaotic
+motion on this energy surface~\cite{hammel1987,sauer1997}.
+
+For \nEns\ other releases from rest at $E=0$ we drew $a$ uniformly on
+$[\pi/3,2\pi/3]$ and chose independent fair signs for $\theta_1=\pm a$
+and $\theta_2=\pm\arccos(-2\cos a)$ (seed 165). We classified the
+\nChaotic\ estimates above 0.05 as chaotic. Their median is \lamBenEns.
+The other \nReg\ estimates were below 0.001.
 
 Is the first stretch of the orbit unusual? Over its first 160 time units the
 $2^{-170}$ perturbation grows at the net rate \netFull, which \fracTypical\%
@@ -207,41 +207,33 @@ against the averaging time.}
 
 \section{The short route: plots, timings and cost}
 
-Figure~\ref{fig:class} is the output of \texttt{classroom.py -{}-full}, which
-does tasks 2 to 5 of table 3, the energy check and the control. The tasks in
-full are these.
-\begin{enumerate}
-\item Overlay animations of 2 runs that differ in step or in format, and note
-when they separate.
-\item Plot the separation from the reference on a logarithmic scale and read
-off the horizon.
-\item Plot the horizon against $k$ in double precision for $k\le9$, fit a line,
-and obtain $\lambda$ from equation (6).
-\item Perturb the release by $10^{-13}$, plot the separation $G$ of the pair,
-and predict the horizons of task 3 from $G$ and one constant.
-\item Repeat task 3 in single precision up to $k=17$ and find the best step.
-Then compare single with double precision at one step, and predict the horizon
-from the error measured when it first reaches $10^{-6}$, and not before
-$t=30$ (all 3 runs of the script are read from $t=30$). Then replace the
-sine and cosine by correctly rounded ones and repeat.
-\item Compare $\lambda$ with a two-trajectory estimate, and check the energy
-of a run that has passed its horizon.
-\end{enumerate}
+Figure~\ref{fig:class} gives the plots for table 3. In double precision
+use $k=11$ as the reference. Perturb
+$\theta_1(0)$ by $10^{-13}$ at $k=11$. Estimate $\log_{10} A$ from
+$k=8$ alone by the median in S2 for $t>30$ while both $d$ and $G$ have
+stayed below $10^{-3}$. Predict $T$ at 7 and 9, then compare with the runs.
+Fit $T$ against $k$ for $4\le k\le9$ and again for $7\le k\le9$.
+Use equation (6) for both rates.
 
-In task 5 the horizons with the single-precision sine and cosine of NumPy
-(version \classNumpy) are \classSingleList\ for $k=4$ to 11. With the 2
-functions computed in double precision and then rounded they are
-\classRoundList. The script \texttt{single\_check.py} compares this run with
-the 24-bit MPFR run, and the 2 are equal bit for bit at every recorded time
-up to $t=160$ for all 14 steps, $k=4$ to 17. With the functions of NumPy no
-step gives an equal run. On the
-angles of one run the 2 versions of the functions differ in \classMismatch\%
-of calls. This rate may depend on the version of NumPy and on the processor.
+In single precision try $4\le k\le17$. For $k=8,10,12$, compare with
+double precision at the same step and measure $G$ on that discrete
+orbit. Use the median of $\log_{10}(d/G)$ over $30\le t<35$ to predict
+the horizon. Check the energy of the double-precision run at $k=10$.
 
-A regular orbit is the control. Released from rest at
-$\theta_1=\theta_2=\pi/6$, the pendulum is not chaotic. In double precision
-with $h=2^{-6}$ against $h=2^{-10}$, the error grows as $t^{\regPower}$ for
-$10\le t\le1000$ and has reached only $\regErr$ at $t=1000$.
+With NumPy \classNumpy\ the single-precision horizons for $k=4$ to 11
+are \classSingleList. Evaluating sine and cosine in double precision and
+rounding to single gives \classRoundList. The latter runs agree with
+24-bit MPFR at every saved time for all 14 steps
+(\texttt{single\_check.py}). At $k=7$ we took $\theta_1,\theta_2$ and
+$\theta_2-\theta_1$ at all 2561 saved times of the latter run and tried
+both functions on each angle. The 2 evaluations differed in
+\classMismatch\% of these 15366 comparisons. This sample excludes
+intermediate RK4 stages. The fraction can depend on the processor.
+
+For the control, release both rods from rest at $\pi/6$. Compare $k=6$
+with 10 in double precision. How well does a power of $t$ fit the running
+maximum of $d$ for $10\le t\le1000$? We find an exponent of \regPower.
+At $t=1000$ the running maximum is $\regErr$.
 
 In Python one RK4 step takes about 2~$\mu$s in double precision and 9~$\mu$s
 with the single-precision type of NumPy, so the script takes about
@@ -260,31 +252,30 @@ $\slopeMid\pm\slopeMidSE$ time units per halving, which with 2 in place of 4
 in equation (6) gives $\lambda=\lamMid\pm\lamMidSE$.
 
 The results were made with Python 3.14.3, \texttt{gmpy2} 2.3.1 (MPFR 4.2.2,
-GMP 6.3.0), NumPy \classNumpy\ and Matplotlib 3.10.8. The short route is run
-from the \texttt{code} folder by
+GMP 6.3.0), NumPy \classNumpy\ and Matplotlib 3.10.8. From the \texttt{code} folder, run
+\texttt{python classroom.py -{}-predict} to get the predictions without
+running either test step. Then run
 \begin{center}
 \texttt{python classroom.py -{}-full}
 \end{center}
-which needs only NumPy and Matplotlib. It writes its numbers to
+The script needs only NumPy and Matplotlib. It writes its numbers to
 \texttt{data/classroom.json} and its plots to \texttt{figures/classroom.pdf}.
-The \texttt{README} file lists the command
-for every other result. The raw trajectories of the 3 experiments take 53~MB
-and are not included. The \texttt{data} folder is the reduced data set. It
-holds the error curves, horizons and fits (4.5~MB). From it
+To redraw the figure using the saved sweeps use \texttt{-{}-replot}.
+The \texttt{README} lists the other commands. We supply the error curves,
+horizons and fits (4.5~MB) in \texttt{data}. The raw trajectories of
+the 3 experiments take 53~MB and can be regenerated. The command
 \begin{center}
 \texttt{python analysis.py -{}-refit}
 \end{center}
-remakes every number of the paper without a new run.
+refits the model and rebuilds the numerical macros from the saved results.
 
 \begin{figure}[ht]
 \centering
 \includegraphics[width=0.9\textwidth]{classroom}
-\caption{Output of \texttt{classroom.py}. Top left: horizon against $k$ in
-double precision (circles), the fitted line, and the horizons predicted from
-the growth of a perturbation (crosses). Top right: horizon against $k$ in
-single precision, with the sine and cosine of NumPy and with correctly rounded
-ones. Bottom left: position and energy error of a double-precision run.
-Bottom right: the regular orbit.}
+\caption{Output of \texttt{classroom.py}. The upper panels give the
+double-precision horizons (circles) and predictions from $k=8$ (crosses)
+on the left, and the 2 single-precision sweeps on the right. Below are
+the position and energy errors and the control with its running maximum.}
 \label{fig:class}
 \end{figure}
 

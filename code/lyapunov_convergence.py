@@ -3,9 +3,8 @@
 The estimate in lyapunov.py uses RK4 with h = 2**-7, shadow distance 1e-8 and
 2e4 time units. Here the release of the paper is rerun with h = 2**-7 and
 2**-8, shadow distances 1e-6, 1e-8 and 1e-10, and 4e4 time units, and the
-running estimate is recorded at 1e4, 2e4 and 4e4. The computed orbits of the
-variants separate after about 100 time units, so each variant samples a
-different orbit on the same energy surface.
+running estimate is recorded at 1e4, 2e4 and 4e4. For a given step the three
+shadow distances share one fiducial orbit.
 
 Usage:  python lyapunov_convergence.py     (writes data/lyapunov_convergence.json)
 """

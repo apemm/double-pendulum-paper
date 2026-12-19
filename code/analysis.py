@@ -7,8 +7,8 @@ vanish in a double-precision subtraction.
 The error measure is the distance between the lower bobs of two pendulums, in
 units of the rod length, so it saturates near the maximum possible value of 4.
 
-Writes data/analysis.npz (curves) and data/summary.json (every number quoted in
-the papers).
+With --reduce, write data/analysis.npz and data/summary.json from raw runs.
+With --refit, recompute the model checks and numbers.tex from the reduced data.
 """
 
 from __future__ import annotations
@@ -136,7 +136,7 @@ def fits(S):
     slope, icpt, se = linfit(k[m], T[m])
     F["step"] = {"k_used": k[m].tolist(), "slope": slope, "intercept": icpt, "se": se,
                  "lambda": 4 * LN2 / slope, "lambda_se": 4 * LN2 / slope ** 2 * se}
-    # the same fit at the other thresholds, to show the slope does not depend on it
+    # the same fit at the other thresholds, to measure the dependence on the threshold
     F["step_by_threshold"] = {}
     for other in S["step_sweep"]["horizon"]:
         To = np.array(S["step_sweep"]["horizon"][other])
@@ -162,7 +162,7 @@ def fits(S):
     S["fits"] = F
 
 
-def main():
+def main(reduce_only=False):
     import dp
     dt_save = 2.0 ** -dp.SAVE_K
     curves, summary = {}, {"units": "time in sqrt(l/g); distance in l",
@@ -262,7 +262,8 @@ def main():
     fits(summary)
     np.savez_compressed(ROOT / "data" / "analysis.npz", **curves)
     (ROOT / "data" / "summary.json").write_text(json.dumps(summary, indent=1))
-    write_numbers(summary)
+    if not reduce_only:
+        write_numbers(summary)
     print(json.dumps(summary["fits"], indent=1))
     print(json.dumps(summary["direct"], indent=1))
     print(json.dumps(summary["collapse"], indent=1), summary["rk4_observed_order"], summary["energy"], summary["gamma"])
@@ -466,8 +467,8 @@ def window_numbers(S):
         "slowStart": f"{SLOW_START:.0f}",
         "netStepWin": f"{net_rate(t, ln_d, lo_s, hi_s):.2f}",
         "netPrecWin": f"{net_rate(t, ln_d, lo_p, hi_p):.2f}",
-        "TstepLo": f"{lo_s:.0f}", "TstepHi": f"{hi_s:.0f}",
-        "TprecLo": f"{lo_p:.0f}", "TprecHi": f"{hi_p:.0f}",
+        "TstepLo": f"{lo_s:.8g}", "TstepHi": f"{hi_s:.8g}",
+        "TprecLo": f"{lo_p:.8g}", "TprecHi": f"{hi_p:.8g}",
         "fracTypical": f"{100 * np.mean(b160 >= net0):.0f}",
         "nBlocks": f"{len(b160)}",
         "sdOneTwenty": f"{b120.std(ddof=1):.2f}",
@@ -509,9 +510,9 @@ def window_numbers(S):
 
 def check_numbers(S, CH):
     """Numbers from checks.py, classroom.py and lyapunov_convergence.py."""
-    def sci(x):
+    def sci(x, digits=0):
         e = int(np.floor(np.log10(x)))
-        return f"{x / 10 ** e:.0f}" + BS + "times10^{" + str(e) + "}"
+        return f"{x / 10 ** e:.{digits}f}" + BS + "times10^{" + str(e) + "}"
 
     R, N, GS, TR = CH["reference"], CH["nested_summary"], CH["growth_summary"], CH["truncation"]
     RS, GA, HS, TH, W = CH["rounding_summary"], CH["gamma"], CH["heldout_summary"], CH["thresholds"], CH["windows"]
@@ -530,14 +531,15 @@ def check_numbers(S, CH):
     return {
         "refChange": f"{max(abs(v) for v in R['change_k17'].values()):.3f}",
         "refHorizon": f"{R['ref18_horizon']:.0f}",
-        "refErrLate": sci(R["ref18_error_at_148"]),
+        "refErrLate": sci(R["ref18_error_at_last"], 2),
         "refAgree": sci(10 ** R["gbs_agreement_log10_max_to_160"]),
         "fracSixteen": f"{100 * R['fraction_of_true_error']['16']['max_dev']:.1f}",
         "fracSeventeen": f"{100 * R['fraction_of_true_error']['17']['max_dev']:.1f}",
         "mixedChange": f"{R['mixed_max_change']:g}",
         "nestedLo": f"{N['median_lo']:.2f}", "nestedHi": f"{N['median_hi']:.2f}",
         "nestedMin": f"{N['min']:.2f}", "nestedMax": f"{N['max']:.2f}",
-        "nestedCos": f"{N['min_abs_cos']:.3f}",
+        "nestedCos": f"{N['crossing_cos']:.4f}",
+        "crossLo": f"{N['crossing_lo']:.3f}", "crossHi": f"{N['crossing_hi']:.3f}",
         # The growth rate of table 2 is that of the perturbed pair on the true
         # orbit (checks.py), measured with the lower bob over 30 < t < 160.
         "lamDirWin": f"{GS['rate_bob_lo']:.2f}",
@@ -549,6 +551,8 @@ def check_numbers(S, CH):
         "antiCatch": f"{CH['growth']['th1']['bob_at_1'] - CH['growth']['anti']['bob_at_1']:.1f}",
         "oldPairDex": f"{CH['old_pair']['max_dex_before']:.2f}",
         "oldPairAfter": f"{CH['old_pair']['max_dex_after']:.1f}",
+        "omitMax": f"{CH['step_heldout']['50']['max_abs']:.1f}",
+        "omitRms": f"{CH['step_heldout']['50']['rms']:.2f}",
         "predMax": f"{TR['bob']['max_miss_k9_17']['0.01']:.1f}",
         "predRms": f"{TR['bob']['rms_miss_k9_17']['0.01']:.2f}",
         "predMaxOther": f"{max(TR['bob']['max_miss_k9_17'].values()):.1f}",
@@ -561,6 +565,7 @@ def check_numbers(S, CH):
         "gammaFit": f"{GA['gamma']:.2f}", "gammaRuns": f"{GA['n']}", "gammaScatter": f"{GA['scatter_dex']:.2f}",
         "gammaFactor": f"{10 ** GA['scatter_dex']:.0f}",
         "gammaTwoLo": f"{GA['two_step_min']:.1f}".replace("-", "$-$"), "gammaTwoHi": f"{GA['two_step_max']:.1f}",
+        "oneRuns": str(RS["one_n"]),
         "oneRmsLo": f"{RS['one_rms_lo']:.1f}", "oneRmsHi": f"{RS['one_rms_hi']:.1f}", "oneMax": f"{RS['one_max']:.0f}",
         "lamPrecLong": f"{TH['precision_k12_to_240']['lambda']:.2f}",
         "lamPrecLongSE": f"{TH['precision_k12_to_240']['se']:.2f}",
@@ -586,8 +591,8 @@ def check_numbers(S, CH):
         "lamConvHalfLo": f"{min(conv2):.3f}", "lamConvHalfHi": f"{max(conv2):.3f}",
         "lamHigh": f"{100 * (max(S['fits']['step_by_threshold'].values()) / lam - 1):.0f}",
         "classLam": f"{CL['double']['lambda']:.2f}",
-        "classFlatLo": f"{min(CL['single']['horizon'][1:8]):.0f}",
-        "classFlatHi": f"{max(CL['single']['horizon'][1:8]):.0f}",
+        "classFlatLo": f"{min(CL['single']['horizon'][1:8]):.8g}",
+        "classFlatHi": f"{max(CL['single']['horizon'][1:8]):.8g}",
         "classRoundT": f"{CL['single_rounded']['best_T']:.0f}",
         "classRoundK": f"{CL['single_rounded']['best_k']}",
         "classMismatch": f"{100 * CL['single_rounded']['numpy_mismatch_rate']:.0f}",
@@ -602,7 +607,7 @@ def check_numbers(S, CH):
         "classPredCoarse": f"{CL['growth']['max_miss']:.0f}",
         "classEarlyMiss": f"{max(abs(e['predicted'] - e['measured']) for e in CL['early']):.1f}",
         "classMinutes": f"{CL['seconds'] / 60:.0f}",
-        "regPower": f"{CL['regular']['power_of_t']:.1f}",
+        "regPower": f"{CL['regular']['power_of_t']:.2f}",
         "regErr": sci(CL["regular"]["error_at_end"]),
         "rkOrderSE": f"{S['rk4_observed_order']['se']:.4f}",
     }
@@ -616,6 +621,8 @@ def refit():
     S["direct"] = direct_rates(C["t_main"], C)
     fits(S)
     (ROOT / "data" / "summary.json").write_text(json.dumps(S, indent=1))
+    from checks import refit_model
+    refit_model(S, C)
     write_numbers(S)
     print(json.dumps(S["fits"]["precision_by_k"], indent=1))
 
@@ -625,4 +632,4 @@ if __name__ == "__main__":
     if "--refit" in sys.argv:
         refit()
     else:
-        main()
+        main(reduce_only="--reduce" in sys.argv)

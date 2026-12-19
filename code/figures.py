@@ -106,16 +106,16 @@ def main():
         label_at_level(a, t, running_max(ld), -6.0, str(k), dx=-4.0)
     a.axhline(np.log10(4.0), color="0.5", lw=0.6, ls=":")
     a.set_ylim(-24, 1.5)
-    a.set_ylabel(r"$\log_{10}\,d$")
+    a.set_ylabel(r"$\log_{10}\,d_{\max}$")
     a.legend(title=r"step $h$", ncol=2, frameon=False, loc="lower right",
              columnspacing=1.0, handlelength=1.8)
     # the lower-bob separation of a perturbed pair on the true orbit, placed
     # with the one constant A of the error model
     gl = G["bob_th1"][: len(t)]
-    b.plot(t, gl + C["truncation"]["bob"]["log10_A"], color="k", lw=0.6, label="growth of a perturbation")
+    b.plot(t, running_max(gl) + C["truncation"]["bob"]["log10_A"], color="k", lw=0.6, label="perturbed pair")
     b.set_ylim(-3, 24)
     b.set_xlim(0, 160)
-    b.set_ylabel(r"$\log_{10}\,(d\,h^{-4})$")
+    b.set_ylabel(r"$\log_{10}\,(d_{\max}\,h^{-4})$")
     b.set_xlabel(r"time $t$")
     b.legend(frameon=False, loc="lower right")
     a.text(0.04, 0.86, "(a)", transform=a.transAxes)

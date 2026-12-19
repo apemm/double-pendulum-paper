@@ -1,79 +1,77 @@
 # How long is a simulated double pendulum right?
 
-A student computational project on how the step size and the floating-point precision limit the
-time for which a chaotic trajectory is accurate, and how the Lyapunov exponent sets that time.
+Studying how long a double pendulum simulated by RK4 follows a reference.
+We vary the step and precision separately, then predict a run we left out of the fit.
 
 Arjun Pemmasani and Luke Wang, Harvey Mudd College. This started as our Math 165 final project in
 fall 2025.
 
 ## Manuscript
 
-Target: European Journal of Physics, Paper (Mechanics).
-
-- ejp/manuscript.tex and .pdf: the manuscript, 17 pages, 6 figures and 3 tables. TeXcount gives
-  4698 words including headings and captions, not counting references.
-- ejp/supplement.tex and .pdf: a supplementary note of 7 pages (sections S1 to S6) with the
-  details of the checks that the manuscript cites.
-- ejp/cover_letter.tex and .pdf: the cover letter.
+- `ejp/manuscript.pdf` and its TeX source. The paper has 16 pages, 6 figures and 3 tables.
+  TeXcount gives 3970 words including headings and captions.
+- `ejp/supplement.pdf` and its TeX source. Sections S1 to S6 give the checks and classroom exercise.
+- `ejp/cover_letter.pdf` and its TeX source.
 
 ## Results
 
 Time is in units of sqrt(l/g), which is 0.319 s for rods 1 m long. The horizon T of a run is the
 first time its lower bob is 0.01 rod lengths from a reference.
 
-- Every error curve is one growth curve G(t) times an amplitude. G is the separation of 2 runs
-  whose releases differ by 2^-170. With RK4 in 237-bit arithmetic the amplitude is A h^4 with one
-  constant A, and it gives the horizons for h = 2^-9 to 2^-17 to within 0.2 time units (rms 0.07).
-  G has to be measured with the same observable as the horizon. With the state norm the largest
-  miss is 9.
-- The reference holds. An extrapolated midpoint rule of order 32 in 320-bit arithmetic
-  (`code/gbs.py`) leaves every horizon for h >= 2^-16 unchanged at 4 thresholds, and those for
-  2^-17 change by at most 0.125. Differences of nested steps fall by 2^3.93 to 2^4.00 per halving
-  near the horizons.
-- A straight-line fit of horizon against log2 h gives lambda = 0.35 +/- 0.02, and against the
-  number of bits 0.35 +/- 0.01. These are rates over
-  the fitted window, close to the secant of ln G between the first and last fitted horizon
-  (0.33 for the step sweep). Moving either end of the window by 1 or 2 steps gives 0.33 to 0.39, half windows
-  give 0.43 and 0.27, the 4 thresholds give 0.35 to 0.40 (steps) and 0.32
-  to 0.35 (bits), and adding the 96-bit run gives 0.30 +/- 0.02. The long-time exponent from the
-  two-trajectory method is 0.299, and it is converged in step, separation and averaging time to
-  0.298 to 0.299 (`code/lyapunov_convergence.py`).
-- The roundoff amplitude follows 2^-p h^-gamma with gamma = 0.50 fitted over 3 steps and 9
-  precisions, but single runs scatter about the fit by 0.46 decades, a factor of 3. The error of a
-  run read over 5 time units after it first reaches 1e-6 predicts that run's horizon to within 0.6
-  time units, a median of 25 time units ahead.
-- Held-out test. With A from the step sweep and the roundoff constants fitted with the target
-  precision left out, the model predicts the best step at each of 5 precisions to within one
-  halving, the longest horizon to within 0.1 to 9 time units, and all 14 steps with rms error 2.6
-  to 5.9.
-- In double precision no step keeps the pendulum accurate past about 100 time units (32 s for 1 m
-  rods). The best step is 2^-11. In single precision the best is 53, at 2^-7.
-- With 11-bit arithmetic and h = 2^-12 the pendulum never moves. The velocity falls by h per step
-  for 2048 steps and reaches -1/2, where the next sum is a tie that rounds to even, so it freezes.
-  The increment to the angle is then 2^-13, a quarter of the 2^-11 needed to change the angle
-  (`code/lowprec_check.py`, `code/stall_grid.py`).
-- The roundoff-limited horizons depend on the order of the arithmetic operations
-  (`code/reorder_check.py`).
+- For the step sweep, G is the separation of the lower bobs after we perturb the release by 2^-170.
+  We fit A in A h^4 G over 30 < t < 50, leaving the step we want to predict out of the fit.
+  At 237 bits the 9 horizons for k = 9 to 17 range from 85 to 148, where h = 2^-k.
+  The largest miss is 0.1875 time units (rms 0.072). Ending the fit at 40 or 60 gives the same
+  largest miss. The predictions use G over the whole run. See `step_heldout` in `data/checks.json`.
+- Changing the reference to an extrapolated midpoint rule of order 32 at 320 bits leaves all
+  14 horizons and all 70 working-precision horizons unchanged at the main tolerance.
+  At the crossings the orders from triples of nested steps are 3.942 to 4.038 for k = 10 to 16.
+- Straight-line fits to the step and precision sweeps give growth rates 0.35 +/- 0.02 and
+  0.35 +/- 0.01. The 2 halves of the step window give 0.43 and 0.27. The net rate between
+  its endpoints is 0.33. The long-time estimate from 2 trajectories is 0.299.
+- For the precision sweep we measure G on the discrete orbit of each step. We estimate
+  the amplitude over 5 time units starting at the later of t = 30 and the first crossing
+  of 1e-6. One of 32 observed horizons after 30 came too soon for this test. For the
+  other 31 the largest error was 0.5625 time units with a median lead of 19.8125 from
+  the end of the interval. Four more runs had yet to cross by t = 240.
+- The fitted roundoff law is B 2^-p h^-gamma with gamma = 0.50. The residual standard
+  deviation is 0.46 decades. Leaving out each of 5 working precisions in turn, the sum
+  of the amplitudes predicts the best sampled step to within one halving at all 5.
+  Adding in quadrature gives 4 out of 5.
+- The best of the 14 double-precision steps is 2^-11, with a horizon of about 101.
+  At 24 bits the best is 2^-7 with a horizon of 53.
+- At 11 bits and h = 2^-12 the angles stay fixed. After 2048 steps the first velocity
+  reaches -1/2 and the next update rounds back to -1/2. The proposed angle increment
+  is then -2^-13, a quarter of the distance to the rounding midpoint.
+- Changing the order of the arithmetic changes some horizons by up to 10 time units
+  over k = 4 to 16 (`code/reorder_check.py`).
 - Doubling the double-precision horizon at the long-time rate takes about 1900 times the steps per
   unit time, 3700 times in total, and 49 more bits.
-- Energy is conserved to 4e-11 in a double-precision run whose trajectory is lost at t = 92.
+- In double precision at h = 2^-10 the absolute energy error stays below 1e-10 even after the trajectory is lost at t = 92.
 - Kinetic-energy averages over 1e4 time units agree between single and double precision
   (1.357 +/- 0.004 and 1.358 +/- 0.003), although the trajectories part after about 50 time units.
-- The short route for a class uses hardware floats only (`code/classroom.py`, about 15 minutes with both single-precision sweeps).
-  It gives lambda = 0.31 from 6 double-precision horizons (0.41 from the finest 3), predicts those horizons from the
-  measured growth to within 0.4 for h = 2^-8 and 2^-9 and to within 4 for coarser steps, and finds the best single-precision step at 2^-6
-  with T = 48, against 53 at 2^-7 in the main runs. The 2 programs do the same operations in the
-  same order. The cause is that NumPy's float32 sine and cosine are not correctly rounded (they
-  differ from the correctly rounded value in 12% of calls on this orbit, NumPy 2.4.2). With the 2
-  functions computed in double precision and then rounded, the float32 run equals the 24-bit
-  MPFR run bit for bit at every recorded time for all 14 steps, k = 4 to 17 (`code/single_check.py`).
+- In the classroom exercise fit A only at k = 8. Before trying 7 or 9, predict both.
+  At 7 we predict 67.25 and measure 71.25. At 9 we predict 85.25 and measure 84.875.
+- The single-precision optimum moves from k = 6 to 7 if we evaluate sine and cosine
+  in double precision and then round. The 2 evaluations differ on 12% of a sample of
+  15366 values from the saved angles. The second implementation agrees with 24-bit
+  MPFR at all recorded times for all 14 steps (`code/single_check.py`).
+
+## Using the reduced data
+
+From `code/`, run `python classroom.py --predict` to predict the horizons at 7 and 9
+without doing either run. Use `python analysis.py --refit` to repeat the model tests and regenerate
+`numbers.tex`. The inputs include the saved curves and reference checks. No raw trajectories
+are needed. To inspect the classroom plots run `python classroom.py --replot`.
+To do the whole exercise run `python classroom.py --full` (about 15 minutes).
+The classroom script needs only NumPy and Matplotlib.
 
 ## Prior work
 
 A literature search on 19 September 2026 found the main results already in the research
 literature for other systems, and the manuscript cites these:
 
-- Li, Zeng and Chou (2001): a given precision has a best step and a longest reliable time.
+- Li, Zeng and Chou (2000, 2001) find a best step and a longest reliable time at each precision.
 - Kehlet and Logg (2017): an error estimate of the form used here, with accumulated roundoff
   proportional to h^-1/2. Our fitted exponent is 0.50, with a scatter of a factor of 3.
 - Wang and Li (2014, arXiv): reliable time is linear in the number of digits with slope
@@ -127,30 +125,34 @@ python orders.py 16        # Euler and midpoint check
 python shadow_check.py     # long-time averages in single and double precision
 python lowprec_check.py    # the 11-bit stall, step by step
 python stall_grid.py       # the stall rule on a grid of precisions and steps
-python reorder_check.py 16 # the same RK4 with the operations in a different order, about 15 minutes
+python analysis.py --reduce # trajectories -> analysis.npz and summary.json
+python reorder_check.py 16 # change the order of arithmetic, about 15 minutes
 python extra_runs.py 12    # midpoint-extrapolation reference and perturbed pairs, about 10 minutes
 python checks.py           # reference, growth, amplitude and held-out checks -> data/checks.json
 python lyapunov_convergence.py  # exponent against step, separation and time
 python classroom.py --full # the hardware-only route for a class, about 15 minutes
-python single_check.py     # float32 against 24-bit MPFR at every step, about 15 minutes
-python analysis.py --refit # error curves, horizons, fits -> data/*.json, numbers.tex
+python single_check.py     # float32 against 24-bit MPFR at saved times, about 15 minutes
+python analysis.py --refit # fit the reduced curves and generate numbers.tex
 python figures.py          # figures/*.pdf and *.png
 python animate.py both     # animations/*.gif and *.mp4
 ```
 
-The raw trajectories in data/raw/ are not committed; runs.py regenerates them. The processed data,
-figures and animations are committed. The snapshot figure needs the raw trajectories.
+The raw trajectories are regenerated by `runs.py` and `extra_runs.py`. Figure 1 needs
+the raw trajectories. The other figures can be drawn from the reduced data.
 
-Build the manuscript from ejp/:
+To build the manuscript, run the following from `ejp/`.
 
 ```sh
 pdflatex manuscript.tex
 bibtex manuscript
 pdflatex manuscript.tex
 pdflatex manuscript.tex
-pdflatex supplement.tex     # after bibtex supplement, as for the manuscript
+pdflatex supplement.tex
+bibtex supplement
+pdflatex supplement.tex
+pdflatex supplement.tex
 pdflatex cover_letter.tex
-texcount -inc -sum manuscript.tex
+texcount -inc -brief manuscript.tex
 ```
 
 Most numbers in the paper are macros in numbers.tex, generated by analysis.py.
